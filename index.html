@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1X WINNER — نسخة مستقلة متكاملة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            maroon: '#741714',
+            maroonDark: '#57100e',
+            navyPlane: '#181a24',
+            charcoalCard: '#232634',
+            accentOrange: '#f97316',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: #f4f6f9;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    canvas#standalonePlaneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .auth-pattern-bg {
+      background-color: #e8ecf1;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f6f9] text-slate-900">
+
+  <!-- إشعارات مدمجة بدون استخدام alert أو confirm -->
+  <div id="appToast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[160] w-[92%] max-w-md rounded-2xl px-4 py-3 shadow-2xl border bg-slate-900 text-white text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all">
+    <span id="appToastMessage"></span>
+    <button type="button" onclick="dismissToast()" class="text-white/75 hover:text-white font-black text-base leading-none px-1">✕</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 0. بوابة التسجيل والدخول في الزيارة الأولى                            -->
+  <!-- ===================================================================== -->
+  <div id="view-auth" class="hidden min-h-screen flex-col justify-between auth-pattern-bg text-slate-900">
+    <div class="pt-10 pb-6 px-4 text-center">
+      <div class="inline-flex items-center gap-2 bg-white/95 border border-slate-200 px-4 py-1.5 rounded-full shadow-sm">
+        <span class="font-black italic tracking-wider text-sm text-slate-900" dir="ltr">1X WINNER</span>
+        <span class="text-[11px] font-extrabold text-[#007aff]">مصر (EG)</span>
+      </div>
+    </div>
+
+    <div id="authCardMain" class="w-full max-w-md mx-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-black text-slate-900">التسجيل</h1>
+        <span class="text-[11px] font-bold text-slate-400">مرحباً بك</span>
+      </div>
+
+      <button
+        type="button"
+        onclick="openAuthForm('oneclick')"
+        class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl px-4 py-3.5 shadow-sm flex items-center justify-between gap-3 transition text-right"
+      >
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-base text-slate-900">بنقرة واحدة</span>
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+            الأفضل
+          </span>
+        </div>
+        <span class="w-10 h-10 rounded-full bg-[#e6f2ff] text-[#007aff] flex items-center justify-center text-xl font-black shrink-0">
+          ⚡
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onclick="openAuthForm('email')"
+        class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl px-4 py-3.5 shadow-sm flex items-center justify-between gap-3 transition text-right"
+      >
+        <span class="font-extrabold text-base text-slate-900">بالبريد الإلكتروني</span>
+        <span class="w-10 h-10 rounded-full bg-[#e6f2ff] text-[#007aff] flex items-center justify-center text-lg font-bold shrink-0">
+          ✉
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onclick="openAuthForm('phone')"
+        class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl px-4 py-3.5 shadow-sm flex items-center justify-between gap-3 transition text-right"
+      >
+        <span class="font-extrabold text-base text-slate-900">برقم الهاتف</span>
+        <span class="w-10 h-10 rounded-full bg-[#e6f2ff] text-[#007aff] flex items-center justify-center text-lg font-bold shrink-0">
+          📞
+        </span>
+      </button>
+
+      <div class="pt-3 text-center text-sm font-bold text-slate-600">
+        <span>لديك حساب بالفعل؟ </span>
+        <button type="button" onclick="openAuthForm('login')" class="text-[#007aff] hover:underline font-extrabold">
+          تسجيل الدخول
+        </button>
+      </div>
+    </div>
+
+    <!-- تسجيل بنقرة واحدة -->
+    <div id="authFormOneClick" class="hidden w-full max-w-md mx-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">التسجيل</h2>
+          <p class="text-xs font-bold text-slate-500">بنقرة واحدة</p>
+        </div>
+        <button type="button" onclick="returnToAuthMain()" class="text-slate-600 hover:text-black font-extrabold text-sm px-2 py-1">
+          رجوع &gt;
+        </button>
+      </div>
+
+      <form onsubmit="submitOneClickRegister(event)" class="space-y-3.5">
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+          <label class="block text-xs font-bold text-slate-500 mb-1">الدولة *</label>
+          <select class="w-full bg-transparent font-extrabold text-sm text-slate-900 outline-none">
+            <option value="EG" selected>مصر (EG)</option>
+          </select>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+          <label class="block text-xs font-bold text-slate-500 mb-1">العملة *</label>
+          <select class="w-full bg-transparent font-extrabold text-sm text-slate-900 outline-none">
+            <option value="EGP" selected>جنيه مصري (EGP)</option>
+          </select>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-3 bg-white">
+          <label class="block text-xs font-bold text-slate-400 mb-1">كود الخصم (إن وجد)</label>
+          <input id="regPromoCode" type="text" placeholder="أدخل كود الخصم" class="w-full bg-transparent font-bold text-sm text-slate-900 outline-none" />
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+          <label class="block text-xs font-bold text-slate-500 mb-1">البونص</label>
+          <select class="w-full bg-transparent font-extrabold text-sm text-slate-900 outline-none">
+            <option value="sports" selected>بونص الرياضة</option>
+            <option value="games">بونص الألعاب</option>
+            <option value="none">بدون بونص</option>
+          </select>
+        </div>
+
+        <label class="flex items-center justify-center gap-2 text-[11px] font-bold text-slate-600 cursor-pointer pt-1">
+          <input type="checkbox" checked required class="accent-[#007aff] rounded" />
+          <span>أؤكد أنني أبلغ من العمر 18 عاماً فأكثر وأوافق على الشروط والأحكام</span>
+        </label>
+
+        <button
+          type="submit"
+          class="w-full bg-[#007aff] hover:bg-[#0066d6] active:scale-[0.99] text-white font-black text-base py-3.5 rounded-2xl shadow-md transition"
+        >
+          تسجيل
+        </button>
+      </form>
+    </div>
+
+    <!-- تسجيل بالبريد الإلكتروني -->
+    <div id="authFormEmail" class="hidden w-full max-w-md mx-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-black text-slate-900">التسجيل بالبريد الإلكتروني</h2>
+        <button type="button" onclick="returnToAuthMain()" class="text-slate-600 hover:text-black font-extrabold text-sm px-2 py-1">
+          رجوع &gt;
+        </button>
+      </div>
+      <form onsubmit="submitEmailRegister(event)" class="space-y-3.5">
+        <div class="border border-slate-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500 mb-1">اسم المستخدم</label>
+          <input id="emailRegUser" type="text" required placeholder="مثال: cairo_player" class="w-full font-bold text-sm text-slate-900 outline-none" />
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500 mb-1">البريد الإلكتروني</label>
+          <input id="emailRegAddress" type="email" required dir="ltr" placeholder="player@example.com" class="w-full font-bold text-sm text-slate-900 text-right outline-none" />
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500 mb-1">كلمة المرور</label>
+          <input id="emailRegPass" type="password" required placeholder="••••••••" class="w-full font-bold text-sm text-slate-900 outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-[#007aff] hover:bg-[#0066d6] text-white font-black text-base py-3.5 rounded-2xl shadow-md transition">
+          إنشاء الحساب
+        </button>
+      </form>
+    </div>
+
+    <!-- تسجيل برقم الهاتف -->
+    <div id="authFormPhone" class="hidden w-full max-w-md mx-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-black text-slate-900">التسجيل برقم الهاتف</h2>
+        <button type="button" onclick="returnToAuthMain()" class="text-slate-600 hover:text-black font-extrabold text-sm px-2 py-1">
+          رجوع &gt;
+        </button>
+      </div>
+      <form onsubmit="submitPhoneRegister(event)" class="space-y-3.5">
+        <div class="border border-slate-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500 mb-1">رقم الهاتف</label>
+          <input id="phoneRegNumber" type="tel" required dir="ltr" placeholder="01000000000" class="w-full font-mono font-bold text-sm text-slate-900 text-right outline-none" />
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500 mb-1">كلمة المرور</label>
+          <input id="phoneRegPass" type="password" required placeholder="••••••••" class="w-full font-bold text-sm text-slate-900 outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-[#007aff] hover:bg-[#0066d6] text-white font-black text-base py-3.5 rounded-2xl shadow-md transition">
+          إنشاء الحساب
+        </button>
+      </form>
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <div id="authFormLogin" class="hidden w-full max-w-md mx-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-black text-slate-900">تسجيل الدخول</h2>
+        <button type="button" onclick="returnToAuthMain()" class="text-slate-600 hover:text-black font-extrabold text-sm px-2 py-1">
+          رجوع &gt;
+        </button>
+      </div>
+      <form onsubmit="submitLoginForm(event)" class="space-y-3.5">
+        <div class="border border-slate-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500 mb-1">اسم المستخدم أو البريد أو الهاتف</label>
+          <input id="loginIdField" type="text" required class="w-full font-bold text-sm text-slate-900 outline-none" />
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500 mb-1">كلمة المرور</label>
+          <input id="loginPassField" type="password" required class="w-full font-bold text-sm text-slate-900 outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-[#007aff] hover:bg-[#0066d6] text-white font-black text-base py-3.5 rounded-2xl shadow-md transition">
+          دخول
+        </button>
+      </form>
+    </div>
+
+    <!-- تأكيد التسجيل بنجاح -->
+    <div id="regSuccessPopup" class="hidden fixed inset-0 z-[150] bg-black/55 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-full bg-[#e6f2ff] text-[#007aff] flex items-center justify-center text-3xl font-black">
+          ✓
+        </div>
+        <h3 class="text-xl font-black text-slate-900">تم التسجيل بنجاح!</h3>
+
+        <div class="bg-[#f8fafc] border border-slate-200 rounded-2xl p-3.5 space-y-2.5 text-right">
+          <div class="flex items-center justify-between gap-2">
+            <span id="confirmUsernameVal" class="font-mono font-black text-sm text-slate-900" dir="ltr"></span>
+            <span class="text-xs font-bold text-slate-500">اسم المستخدم</span>
+          </div>
+          <div class="border-t border-slate-200/70"></div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="confirmPasswordVal" class="font-mono font-black text-sm text-slate-900" dir="ltr"></span>
+            <span class="text-xs font-bold text-slate-500">كلمة المرور</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onclick="shareAccountInfo()"
+            class="bg-[#f1f5f9] hover:bg-slate-200 text-slate-800 font-extrabold text-sm py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition"
+          >
+            <span>مشاركة</span>
+            <span>📤</span>
+          </button>
+          <button
+            type="button"
+            onclick="copyAccountInfo()"
+            class="bg-[#f1f5f9] hover:bg-slate-200 text-slate-800 font-extrabold text-sm py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition"
+          >
+            <span>نسخ</span>
+            <span>⧉</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="finishRegistrationStep()"
+          class="w-full bg-[#007aff] hover:bg-[#0066d6] active:scale-[0.99] text-white font-black text-base py-3 rounded-2xl shadow-md transition"
+        >
+          التالي
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. الردهة الرئيسية ومركز الألعاب                                      -->
+  <!-- ===================================================================== -->
+  <div id="view-lobby" class="hidden min-h-screen flex-col bg-[#f4f6f9] text-slate-900 pb-20">
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 shadow-sm">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="goToWallet('deposit')"
+          class="bg-[#007aff] hover:bg-[#0066d6] active:scale-[0.98] text-white font-extrabold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition shrink-0"
+        >
+          <span>+</span>
+          <span>إيداع</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="goToWallet('deposit')"
+          class="flex-1 max-w-[260px] bg-[#edf2f8] hover:bg-[#e2eaf4] border border-slate-200/80 rounded-xl px-4 py-2 flex items-center justify-between gap-2 transition"
+        >
+          <span class="text-slate-600 text-base leading-none">⌄</span>
+          <span class="user-balance-label font-mono font-extrabold text-sm sm:text-base text-slate-900" dir="ltr">250.00 ج.م</span>
+          <span class="w-6 h-6 rounded-md bg-[#cfe0f5] text-[#007aff] flex items-center justify-center text-xs font-bold">💳</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="bg-white border-b border-slate-100 px-4 py-2.5 space-y-2.5">
+      <div class="max-w-3xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onclick="toggleSearchBar()"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#f1f5f9] text-slate-700 border border-slate-200 flex items-center gap-1.5 hover:bg-slate-200/70 transition shrink-0"
+        >
+          <span>تصفية</span>
+          <span>☰</span>
+        </button>
+        <button type="button" id="filter-all" onclick="applyCategoryFilter('all')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#007aff] text-white transition shrink-0">
+          الكل
+        </button>
+        <button type="button" id="filter-forYou" onclick="applyCategoryFilter('forYou')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#f1f5f9] text-slate-700 hover:bg-slate-200/70 transition shrink-0">
+          لك
+        </button>
+        <button type="button" id="filter-best" onclick="applyCategoryFilter('best')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#f1f5f9] text-slate-700 hover:bg-slate-200/70 transition shrink-0">
+          الأفضل
+        </button>
+        <button type="button" id="filter-lottery" onclick="applyCategoryFilter('lottery')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#f1f5f9] text-slate-700 hover:bg-slate-200/70 transition shrink-0">
+          اليانصيب
+        </button>
+      </div>
+
+      <div id="lobbySearchWrapper" class="hidden max-w-3xl mx-auto">
+        <input
+          type="search"
+          id="lobbySearchField"
+          oninput="refreshLobbyCards()"
+          placeholder="ابحث عن لعبة (الطائرة، تفاحة الحظ، الملكي، رحلة الجواهر، بطاقات الحظ، مباريات سريعة)..."
+          class="w-full bg-[#f8fafc] border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-[#007aff]"
+        />
+      </div>
+    </nav>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4">
+      <div class="grid grid-cols-2 gap-3.5">
+
+        <!-- لعبة الطائرة -->
+        <div
+          data-category="all forYou best"
+          data-name="الطائرة plane crash"
+          onclick="openGameView('plane')"
+          class="lobby-game-card cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
+        >
+          <div class="relative h-36 sm:h-44 bg-gradient-to-br from-[#0a1931] via-[#13294b] to-[#0f3460] overflow-hidden flex items-center justify-center p-3">
+            <span class="absolute top-2.5 right-2.5 z-10 bg-[#007aff] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-md shadow">
+              الأفضل
+            </span>
+            <svg viewBox="0 0 240 140" class="w-full h-full">
+              <path d="M25 118 Q 115 110, 205 28" fill="none" stroke="#fb923c" stroke-width="5" stroke-linecap="round" opacity="0.88"/>
+              <path d="M35 124 Q 125 115, 212 38" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+              <g transform="translate(132, 54) rotate(-28)">
+                <polygon points="36,0 -22,-15 -12,0 -22,15" fill="#fb923c"/>
+                <polygon points="8,-4 -14,-24 -18,-4" fill="#ea580c"/>
+                <polygon points="8,4 -14,24 -18,4" fill="#ea580c"/>
+                <circle cx="14" cy="-2" r="4" fill="#fef08a"/>
+              </g>
+              <text x="120" y="88" text-anchor="middle" fill="#ef4444" font-family="Inter, sans-serif" font-weight="900" font-size="24" letter-spacing="2" stroke="#ffffff" stroke-width="0.7">CRASH</text>
+            </svg>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 bg-white">
+            <span class="font-extrabold text-sm text-slate-900">الطائرة</span>
+            <button type="button" onclick="event.stopPropagation(); toggleGameFav('plane', this)" class="game-fav-btn text-[#007aff] text-lg leading-none p-1">☆</button>
+          </div>
+        </div>
+
+        <!-- تفاحة الحظ -->
+        <div
+          data-category="all forYou"
+          data-name="تفاحة الحظ apple fortune"
+          onclick="openGameView('apple')"
+          class="lobby-game-card cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
+        >
+          <div class="relative h-36 sm:h-44 bg-gradient-to-br from-[#1b2e1e] via-[#28442a] to-[#132216] overflow-hidden flex items-center justify-center p-3">
+            <span class="absolute bottom-2.5 right-2.5 z-10 bg-black/70 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md font-mono">
+              اربح حتى X32
+            </span>
+            <svg viewBox="0 0 220 130" class="w-full h-full">
+              <rect x="24" y="42" width="172" height="62" rx="10" fill="#452713" stroke="#d97706" stroke-width="2.5"/>
+              <circle cx="48" cy="73" r="11" fill="#ef4444"/>
+              <circle cx="79" cy="70" r="12" fill="#facc15"/>
+              <circle cx="110" cy="73" r="11" fill="#ef4444"/>
+              <circle cx="141" cy="70" r="12" fill="#22c55e"/>
+              <circle cx="172" cy="73" r="11" fill="#78716c"/>
+            </svg>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 bg-white">
+            <span class="font-extrabold text-sm text-slate-900">تفاحة الحظ</span>
+            <button type="button" onclick="event.stopPropagation(); toggleGameFav('apple', this)" class="game-fav-btn text-[#007aff] text-lg leading-none p-1">☆</button>
+          </div>
+        </div>
+
+        <!-- الملكي: أعلى أم أقل -->
+        <div
+          data-category="all best lottery"
+          data-name="الملكي أعلى أم أقل royal"
+          onclick="openGameView('royal')"
+          class="lobby-game-card cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
+        >
+          <div class="relative h-36 sm:h-44 bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#0b132b] overflow-hidden flex items-center justify-center p-3">
+            <span class="absolute bottom-2.5 right-2.5 z-10 bg-black/70 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md font-mono">
+              اربح حتى X12
+            </span>
+            <svg viewBox="0 0 220 130" class="w-full h-full">
+              <polygon points="65,86 75,46 95,66 110,40 125,66 145,46 155,86" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
+              <rect x="65" y="84" width="90" height="12" rx="4" fill="#d97706"/>
+              <circle cx="85" cy="80" r="3" fill="#ef4444"/>
+              <circle cx="110" cy="78" r="3.5" fill="#3b82f6"/>
+              <circle cx="135" cy="80" r="3" fill="#10b981"/>
+            </svg>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 bg-white">
+            <span class="font-extrabold text-sm text-slate-900 leading-snug">الملكي: أعلى أم أقل</span>
+            <button type="button" onclick="event.stopPropagation(); toggleGameFav('royal', this)" class="game-fav-btn text-[#007aff] text-lg leading-none p-1">☆</button>
+          </div>
+        </div>
+
+        <!-- رحلة الجواهر -->
+        <div
+          data-category="all forYou best lottery"
+          data-name="رحلة الجواهر gems"
+          onclick="openGameView('gems')"
+          class="lobby-game-card cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
+        >
+          <div class="relative h-36 sm:h-44 bg-gradient-to-br from-[#172554] via-[#1d4ed8] to-[#0f172a] overflow-hidden flex items-center justify-center p-3">
+            <span class="absolute bottom-2.5 right-2.5 z-10 bg-black/70 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md font-mono">
+              اربح حتى X10
+            </span>
+            <svg viewBox="0 0 220 130" class="w-full h-full">
+              <polygon points="110,24 142,46 132,96 88,96 78,46" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+              <polygon points="62,48 80,60 75,88 49,88 44,60" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.5"/>
+              <polygon points="158,48 176,60 171,88 145,88 140,60" fill="#10b981" stroke="#d1fae5" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 bg-white">
+            <span class="font-extrabold text-sm text-slate-900">رحلة الجواهر</span>
+            <button type="button" onclick="event.stopPropagation(); toggleGameFav('gems', this)" class="game-fav-btn text-[#007aff] text-lg leading-none p-1">☆</button>
+          </div>
+        </div>
+
+        <!-- بطاقات الحظ -->
+        <div
+          data-category="all forYou lottery"
+          data-name="بطاقات الحظ cards"
+          onclick="openGameView('cards')"
+          class="lobby-game-card cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
+        >
+          <div class="relative h-36 sm:h-44 bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#020617] overflow-hidden flex items-center justify-center p-3">
+            <span class="absolute bottom-2.5 right-2.5 z-10 bg-black/70 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md font-mono">
+              اربح حتى X5
+            </span>
+            <div class="flex items-center justify-center gap-1.5">
+              <div class="w-10 h-14 bg-white text-rose-600 rounded-lg shadow flex flex-col items-center justify-center font-black text-xs -rotate-6">
+                <span>A</span>
+                <span>♥</span>
+              </div>
+              <div class="w-10 h-14 bg-white text-slate-900 rounded-lg shadow flex flex-col items-center justify-center font-black text-xs">
+                <span>K</span>
+                <span>♠</span>
+              </div>
+              <div class="w-10 h-14 bg-white text-rose-600 rounded-lg shadow flex flex-col items-center justify-center font-black text-xs rotate-6">
+                <span>Q</span>
+                <span>♦</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 bg-white">
+            <span class="font-extrabold text-sm text-slate-900">بطاقات الحظ</span>
+            <button type="button" onclick="event.stopPropagation(); toggleGameFav('cards', this)" class="game-fav-btn text-[#007aff] text-lg leading-none p-1">☆</button>
+          </div>
+        </div>
+
+        <!-- مباريات سريعة -->
+        <div
+          data-category="all best"
+          data-name="مباريات سريعة sports"
+          onclick="openGameView('sports')"
+          class="lobby-game-card cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
+        >
+          <div class="relative h-36 sm:h-44 bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#172554] overflow-hidden flex items-center justify-center p-3">
+            <span class="absolute bottom-2.5 right-2.5 z-10 bg-black/70 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md font-mono">
+              مباشر 24/7
+            </span>
+            <span class="text-4xl">🏆</span>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 bg-white">
+            <span class="font-extrabold text-sm text-slate-900">مباريات سريعة</span>
+            <button type="button" onclick="event.stopPropagation(); toggleGameFav('sports', this)" class="game-fav-btn text-[#007aff] text-lg leading-none p-1">☆</button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg">
+      <div class="max-w-3xl mx-auto grid grid-cols-5 text-center py-2 px-1">
+        <button type="button" onclick="goToLobby()" class="flex flex-col items-center justify-center gap-0.5 text-[#007aff] font-extrabold text-[11px]">
+          <span class="text-base">🎲</span>
+          <span>كل الألعاب</span>
+        </button>
+        <button type="button" onclick="goToWallet('bonuses')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-bold text-[11px]">
+          <span class="text-base">🎁</span>
+          <span>البونصات</span>
+        </button>
+        <button type="button" onclick="goToWallet('cashback')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-bold text-[11px]">
+          <span class="text-base">👛</span>
+          <span>الكاش باك</span>
+        </button>
+        <button type="button" onclick="goToWallet('withdraw')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-bold text-[11px]">
+          <span class="text-base">⬇</span>
+          <span>سحب</span>
+        </button>
+        <button type="button" onclick="applyCategoryFilter('favorites')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-bold text-[11px]">
+          <span class="text-base">☆</span>
+          <span>المفضلة</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. شاشة المحفظة الكاملة (إيداع + سحب + سجل + بونصات + كاش باك)    -->
+  <!-- ===================================================================== -->
+  <div id="view-wallet" class="hidden min-h-screen flex-col bg-[#e5e7eb] text-slate-900 pb-12">
+    <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-20">
+      <div class="max-w-2xl mx-auto flex items-center justify-between">
+        <button
+          type="button"
+          onclick="goToLobby()"
+          class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 text-lg font-bold transition"
+          title="العودة للردهة"
+        >
+          ←
+        </button>
+        <h1 class="text-base sm:text-lg font-extrabold text-slate-800">المحفظة والإيداع والسحب</h1>
+        <span class="user-balance-label font-mono font-black text-xs sm:text-sm bg-slate-100 text-slate-900 px-3 py-1 rounded-full" dir="ltr">250.00 ج.م</span>
+      </div>
+    </header>
+
+    <main class="max-w-2xl w-full mx-auto px-4 pt-4 space-y-4">
+      <!-- تبويبات المحفظة -->
+      <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-4 gap-1.5 shadow-sm">
+        <button type="button" id="wTab-deposit" onclick="switchWalletSection('deposit')" class="py-2 rounded-xl text-xs font-extrabold bg-[#741714] text-white transition">
+          إيداع
+        </button>
+        <button type="button" id="wTab-withdraw" onclick="switchWalletSection('withdraw')" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+          سحب
+        </button>
+        <button type="button" id="wTab-bonuses" onclick="switchWalletSection('bonuses')" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+          البونصات
+        </button>
+        <button type="button" id="wTab-cashback" onclick="switchWalletSection('cashback')" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+          الكاش باك
+        </button>
+      </div>
+
+      <!-- قسم الإيداع -->
+      <div id="walletSection-deposit" class="space-y-4">
+        <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-4 py-3 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 font-extrabold text-slate-900 text-xs sm:text-sm">
+            <span>رقم الحساب</span>
+            <span class="font-mono tracking-wider" dir="ltr">1897134059</span>
+            <button
+              type="button"
+              onclick="copyTextValue('1897134059', 'تم نسخ رقم الحساب: 1897134059')"
+              class="text-[#2e7d32] hover:text-[#1b5e20] p-1 rounded transition"
+              title="نسخ رقم الحساب"
+            >
+              ⧉
+            </button>
+          </div>
+          <span class="text-[11px] font-bold text-emerald-700">رصيد البدء: 250.00 ج.م</span>
+        </div>
+
+        <div class="text-center text-xs font-bold text-slate-600">وسائل الإيداع المعتمدة</div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <button
+            type="button"
+            onclick="openChannelDepositModal('etisalat')"
+            class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200/90 hover:shadow-md transition flex flex-col"
+          >
+            <div class="h-24 flex flex-col items-center justify-center px-3 bg-white">
+              <span class="font-black text-4xl tracking-tight text-[#e60000]" dir="ltr">e&amp;</span>
+              <span class="text-xs font-bold text-[#e60000] -mt-1" dir="ltr">etisalat and</span>
+            </div>
+            <div class="bg-[#741714] text-white font-bold text-sm py-2.5 text-center" dir="ltr">
+              Etisalat Cash (01124554146)
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openChannelDepositModal('vodafone')"
+            class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200/90 hover:shadow-md transition flex flex-col"
+          >
+            <div class="h-24 flex flex-col items-center justify-center px-3 bg-white">
+              <div class="w-11 h-11 rounded-full bg-[#e60000] flex items-center justify-center text-white">
+                <span class="w-5 h-5 rounded-full border-2 border-white inline-block"></span>
+              </div>
+              <span class="text-base font-extrabold text-[#e60000] mt-1" dir="ltr">vodafone</span>
+            </div>
+            <div class="bg-[#741714] text-white font-bold text-sm py-2.5 text-center" dir="ltr">
+              Vodafone Cash (01043158754)
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openChannelDepositModal('orangeCash')"
+            class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200/90 hover:shadow-md transition flex flex-col"
+          >
+            <div class="h-24 flex items-center justify-center px-3 bg-white gap-2">
+              <span class="w-9 h-9 bg-[#ff7900] text-white font-black text-xs flex items-center justify-center rounded-sm" dir="ltr">orange</span>
+              <span class="font-extrabold text-base text-slate-900">اورنج كاش</span>
+            </div>
+            <div class="bg-[#741714] text-white font-bold text-sm py-2.5 text-center" dir="ltr">
+              Orange cash
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openChannelDepositModal('instapay')"
+            class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200/90 hover:shadow-md transition flex flex-col"
+          >
+            <div class="h-24 flex items-center justify-center px-3 bg-white">
+              <span class="font-black italic text-2xl tracking-wider text-[#4b1c71]" dir="ltr">INSTA<span class="text-[#e11d48]">PAY</span></span>
+            </div>
+            <div class="bg-[#741714] text-white font-bold text-sm py-2.5 text-center" dir="ltr">
+              Instapay
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- قسم السحب -->
+      <div id="walletSection-withdraw" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-black text-slate-900">طلب سحب الرصيد</h2>
+          <span class="text-xs font-bold text-slate-500">الحد الأدنى 15.00 ج.م</span>
+        </div>
+
+        <form onsubmit="processWithdrawSubmit(event)" class="space-y-3">
+          <div>
+            <label for="withdrawAmtField" class="block text-xs font-extrabold text-slate-700 mb-1">المبلغ المراد سحبه (ج.م)</label>
+            <input type="number" id="withdrawAmtField" min="15" step="0.01" required placeholder="15.00" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-mono font-bold text-sm text-slate-900 outline-none focus:border-[#741714]" />
+          </div>
+          <div>
+            <label for="withdrawWalletField" class="block text-xs font-extrabold text-slate-700 mb-1">رقم المحفظة المستلمة</label>
+            <input type="tel" id="withdrawWalletField" required dir="ltr" placeholder="01xxxxxxxxx" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-mono font-bold text-sm text-slate-900 text-right outline-none focus:border-[#741714]" />
+          </div>
+          <button type="submit" class="w-full bg-[#741714] hover:bg-[#57100e] text-white font-extrabold text-sm py-3 rounded-xl shadow transition">
+            تأكيد طلب السحب
+          </button>
+        </form>
+      </div>
+
+      <!-- قسم البونصات -->
+      <div id="walletSection-bonuses" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-black text-slate-900">البونصات والعروض</h2>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5 text-xs">
+          <div class="font-extrabold text-[#741714]">بونص الترحيب (250.00 ج.م)</div>
+          <p class="text-slate-600 font-semibold leading-relaxed">
+            تم إضافة رصيد ترحيبي بقيمة 250.00 ج.م في حسابك، ويمكنك شحن رصيد إضافي عبر فودافون كاش أو اتصالات كاش في أي وقت.
+          </p>
+        </div>
+      </div>
+
+      <!-- قسم الكاش باك -->
+      <div id="walletSection-cashback" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-black text-slate-900">الكاش باك الأسبوعي</h2>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5 text-xs">
+          <div class="font-extrabold text-emerald-700">استرداد نقدي على النشاط</div>
+          <p class="text-slate-600 font-semibold leading-relaxed">
+            يُحتسب الكاش باك بناءً على إجمالي الرهانات الفعلية المسواة من رصيدك المودع.
+          </p>
+        </div>
+      </div>
+
+      <!-- سجل المعاملات الموحد (إيداع وسحب) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-800">سجل المعاملات</h2>
+          <span id="txLogBadge" class="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">0 معاملة</span>
+        </div>
+        <div id="txLogContainer" class="space-y-2 text-xs text-slate-600">
+          <p class="text-slate-400 font-semibold">لا توجد معاملات مسجلة حتى الآن.</p>
+        </div>
+      </div>
+
+      <!-- بيانات الحساب وتبديل الحساب -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+        <div class="text-xs space-y-0.5">
+          <div class="font-bold text-slate-500">المستخدم الحالي: <span id="walletCurrentUserText" class="font-mono font-black text-slate-900">---</span></div>
+          <div class="font-bold text-slate-500">الرصيد الحالي: <span class="user-balance-label font-mono font-black text-emerald-700" dir="ltr">250.00 ج.م</span></div>
+        </div>
+        <button
+          type="button"
+          onclick="switchAccountSession()"
+          class="bg-slate-100 hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold px-3.5 py-2 rounded-xl transition shrink-0"
+        >
+          تبديل الحساب
+        </button>
+      </div>
+    </main>
+
+    <!-- نافذة إتمام الإيداع -->
+    <div id="channelDepositModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+        <div class="flex justify-end px-4 pt-3">
+          <button type="button" onclick="closeChannelDepositModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1">×</button>
+        </div>
+
+        <div id="channelModalBrand" class="flex flex-col items-center justify-center pb-3 px-4"></div>
+
+        <form onsubmit="submitChannelDeposit(event)" class="px-5 pb-6 space-y-4">
+          <p class="text-center text-[#d92626] font-bold text-xs sm:text-sm leading-relaxed">
+            قم بتحويل المبلغ إلى الرقم المعتمد أدناه ثم أدخل بيانات التحويل لتأكيد الإيداع.
+          </p>
+
+          <div class="flex items-center justify-center gap-2 py-1 bg-slate-50 border border-slate-200 rounded-xl px-3">
+            <button
+              type="button"
+              onclick="copySelectedChannelNumber()"
+              class="text-[#2e7d32] hover:text-[#1b5e20] text-lg p-1 rounded transition font-bold"
+              title="نسخ الرقم"
+            >
+              ⧉
+            </button>
+            <span id="channelRecipientDisplay" class="font-extrabold text-sm sm:text-base text-slate-900 tracking-wide" dir="ltr"></span>
+          </div>
+
+          <div class="grid grid-cols-12 items-center gap-2.5">
+            <input
+              type="number"
+              id="channelAmountInput"
+              step="0.01"
+              min="15"
+              max="20000"
+              value="15.00"
+              required
+              class="col-span-6 border border-slate-300 rounded-lg px-3 py-2.5 text-center font-mono font-bold text-slate-800 focus:outline-none focus:border-[#741714]"
+            />
+            <label for="channelAmountInput" class="col-span-6 text-right text-xs sm:text-sm font-extrabold text-slate-800">
+              المبلغ (15.00 - 20,000.00 EGP)
+            </label>
+          </div>
+
+          <div class="grid grid-cols-12 items-center gap-2.5">
+            <input
+              type="text"
+              id="channelSenderWalletInput"
+              placeholder="رقم المحفظة المرسلة"
+              required
+              class="col-span-6 border border-slate-300 rounded-lg px-3 py-2.5 text-right font-mono text-sm text-slate-800 focus:outline-none focus:border-[#741714]"
+            />
+            <label for="channelSenderWalletInput" class="col-span-6 text-right text-xs sm:text-sm font-extrabold text-slate-800">
+              رقم المحفظة / المرجع:
+            </label>
+          </div>
+
+          <div class="grid grid-cols-12 items-center gap-2.5">
+            <div class="col-span-6 flex items-center gap-2">
+              <label
+                for="channelProofFileInput"
+                class="w-12 h-12 bg-[#d1d5db] hover:bg-[#c4c9d0] text-white rounded-lg flex items-center justify-center text-2xl font-light cursor-pointer select-none transition shrink-0"
+              >
+                +
+              </label>
+              <input type="file" id="channelProofFileInput" accept=".jpg,.jpeg,.png,.pdf" onchange="updateProofFileLabel(this)" class="hidden" />
+              <span id="channelProofFileName" class="text-[11px] text-slate-500 truncate">اختياري</span>
+            </div>
+            <div class="col-span-6 text-right text-xs font-extrabold text-slate-800">لقطة التحويل:</div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full bg-[#741714] hover:bg-[#57100e] active:scale-[0.99] text-white font-extrabold text-base py-3 rounded-xl shadow transition"
+          >
+            تأكيد الإيداع
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. لعبة الطائرة المستمرة (صعود بطيء بالثواني + عدّاد 10 ثوانٍ)      -->
+  <!-- ===================================================================== -->
+  <div id="view-plane" class="hidden min-h-screen flex-col bg-[#181a24] text-white pb-10">
+    <header class="bg-[#181a24] border-b border-slate-800 px-4 py-3 sticky top-0 z-20">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <button type="button" onclick="goToLobby()" class="text-white hover:text-[#f97316] text-xl font-bold p-1 transition" title="العودة للردهة">
+          ←
+        </button>
+        <button
+          type="button"
+          onclick="goToWallet('deposit')"
+          class="bg-[#232634] hover:bg-[#2c3042] border border-slate-700/80 rounded-full px-3.5 py-1.5 flex items-center gap-2 transition"
+        >
+          <span class="text-[#22c55e] font-black text-base leading-none">+</span>
+          <span class="user-balance-label font-mono font-extrabold text-xs sm:text-sm text-white" dir="ltr">250.00 ج.م</span>
+        </button>
+        <div class="font-black italic tracking-wider text-base sm:text-lg text-white" dir="ltr">1X WINNER</div>
+      </div>
+    </header>
+
+    <main class="max-w-2xl w-full mx-auto px-3 sm:px-4 pt-3 space-y-3">
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          id="planeSubRulesBtn"
+          onclick="togglePlaneSubView('rules')"
+          class="bg-[#232634] border border-[#f97316] text-[#f97316] font-extrabold text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition"
+        >
+          <span>الشروط والأحكام</span>
+        </button>
+        <button
+          type="button"
+          id="planeSubGameBtn"
+          onclick="togglePlaneSubView('game')"
+          class="bg-[#f97316] text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow transition"
+        >
+          <span>↺</span>
+          <span>السجل والرهانات</span>
+        </button>
+      </div>
+
+      <div id="planeRulesBox" class="hidden bg-[#232634] border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200 space-y-2 leading-relaxed">
+        <div class="font-extrabold text-[#f97316]">قواعد لعبة الطائرة:</div>
+        <p>• تصعد الطائرة بهدوء بالثواني من 1.00x حتى نقطة الانفجار المحددة بدقة ثم تنفجر.</p>
+        <p>• يفصل بين كل جولة وأخرى عدّاد تنازلي مدته 10 ثوانٍ.</p>
+        <p>• اسحب رهانك قبل الانفجار لتأمين أرباحك؛ وإذا انفجرت الطائرة قبل سحبك يُخسر الرهان.</p>
+      </div>
+
+      <div id="planeGameContainer" class="space-y-3">
+        <!-- صندوق الكانفاس -->
+        <div class="relative w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-[#1b1f2e] border border-slate-700/70 shadow-inner">
+          <canvas id="standalonePlaneCanvas"></canvas>
+
+          <div class="absolute top-3 right-3 z-10 bg-[#eab308] text-slate-950 rounded-lg px-3.5 py-2 shadow-lg text-center min-w-[148px]">
+            <div class="text-[11px] font-extrabold leading-tight">نقطة انفجار الجولة الحالية</div>
+            <div id="planeCrashTargetDisplay" class="font-mono font-black text-xl sm:text-2xl leading-tight mt-0.5" dir="ltr">4.20x</div>
+          </div>
+
+          <div id="planeWaitOverlay" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#181a24]/75 backdrop-blur-[1px]">
+            <div class="text-xs sm:text-sm font-extrabold text-amber-300 mb-1">الجولة التالية تبدأ خلال</div>
+            <div id="planeWaitTimerNum" class="font-mono font-black text-4xl sm:text-5xl text-white">10</div>
+            <div class="text-[11px] text-slate-300 font-bold mt-1">عدّاد 10 ثوانٍ بين الجولات</div>
+          </div>
+
+          <div id="planeMultOverlay" class="absolute bottom-3 left-4 z-10 pointer-events-none">
+            <div id="planeCurrentMultText" class="font-mono font-black text-3xl sm:text-4xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]" dir="ltr">
+              1.00x
+            </div>
+          </div>
+        </div>
+
+        <!-- شريط المضاعفات السابقة -->
+        <div id="planePastRoundsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+        <!-- لوحة التحكم بالرهان -->
+        <div class="bg-[#232634] border border-slate-700/80 rounded-xl p-3 sm:p-3.5 space-y-3 shadow">
+          <div class="grid grid-cols-12 gap-2.5 items-stretch">
+            <div class="col-span-7 space-y-2">
+              <div class="relative flex items-center bg-white rounded-lg overflow-hidden">
+                <input
+                  type="number"
+                  id="planeBetInput"
+                  value="10"
+                  min="1"
+                  step="1"
+                  oninput="planeState.betStake = Number(this.value) || 0"
+                  class="w-full py-2 px-3 pr-8 text-slate-900 font-mono font-extrabold text-base outline-none bg-transparent"
+                />
+                <button
+                  type="button"
+                  onclick="document.getElementById('planeBetInput').value=''; planeState.betStake=0;"
+                  class="absolute right-2 text-slate-400 hover:text-slate-700 font-bold text-sm px-1"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="setPlaneStakePreset(10)" class="bg-[#181a24] hover:bg-[#2c3144] text-white font-mono font-bold text-xs py-1.5 rounded border border-slate-700/70 transition">10</button>
+                <button type="button" onclick="setPlaneStakePreset(50)" class="bg-[#181a24] hover:bg-[#2c3144] text-white font-mono font-bold text-xs py-1.5 rounded border border-slate-700/70 transition">50</button>
+                <button type="button" onclick="setPlaneStakePreset(100)" class="bg-[#181a24] hover:bg-[#2c3144] text-white font-mono font-bold text-xs py-1.5 rounded border border-slate-700/70 transition">100</button>
+                <button type="button" onclick="setPlaneStakePreset(500)" class="bg-[#181a24] hover:bg-[#2c3144] text-white font-mono font-bold text-xs py-1.5 rounded border border-slate-700/70 transition">500</button>
+                <button type="button" onclick="setPlaneStakePreset(1000)" class="bg-[#181a24] hover:bg-[#2c3144] text-white font-mono font-bold text-xs py-1.5 rounded border border-slate-700/70 transition">1000</button>
+                <button type="button" onclick="setPlaneStakePreset(5000)" class="bg-[#181a24] hover:bg-[#2c3144] text-white font-mono font-bold text-xs py-1.5 rounded border border-slate-700/70 transition">5000</button>
+              </div>
+            </div>
+
+            <div class="col-span-5 flex flex-col justify-between gap-2">
+              <button
+                type="button"
+                id="planeAutoBtn"
+                onclick="togglePlaneAutoMode()"
+                class="w-full py-2 px-2 rounded-lg border border-[#f97316] bg-[#181a24] text-[#f97316] font-extrabold text-xs leading-tight hover:bg-[#f97316]/10 transition"
+              >
+                تفعيل اللعب التلقائي
+              </button>
+
+              <button
+                type="button"
+                id="planePrimaryBtn"
+                onclick="onPlanePrimaryAction()"
+                class="w-full flex-1 min-h-[76px] rounded-xl bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.98] text-white font-black text-base sm:text-lg leading-snug shadow-md transition flex items-center justify-center text-center px-2"
+              >
+                رهان الجولة التالية
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-1 border-t border-slate-700/60">
+            <label class="flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm font-bold text-slate-200">
+              <input type="checkbox" id="planeAutoCashoutCheck" class="w-4 h-4 rounded accent-[#f97316] cursor-pointer" />
+              <span>تحصيل تلقائي</span>
+            </label>
+
+            <div class="flex items-center gap-1.5">
+              <input
+                type="number"
+                id="planeAutoCashoutMult"
+                value="2.00"
+                step="0.05"
+                min="1.10"
+                class="w-24 bg-[#181a24] border border-slate-700 rounded-lg px-3 py-1.5 text-center font-mono font-extrabold text-sm text-slate-200 outline-none focus:border-[#f97316]"
+              />
+              <span class="text-slate-400 font-mono font-bold text-sm">x</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ملخص رهانات الجولة -->
+        <div class="bg-[#f97316] text-white rounded-xl py-2.5 px-3 grid grid-cols-3 text-center shadow">
+          <div>
+            <div class="text-[11px] font-bold opacity-95">إجمالي الأرباح</div>
+            <div id="planeRoundWinsSum" class="font-mono font-black text-xs sm:text-sm mt-0.5" dir="ltr">0.00 ج.م</div>
+          </div>
+          <div class="border-x border-white/30 px-1">
+            <div class="text-[11px] font-bold opacity-95">إجمالي الرهانات</div>
+            <div id="planeRoundBetsSum" class="font-mono font-black text-xs sm:text-sm mt-0.5" dir="ltr">0.00 ج.م</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold opacity-95">عدد الرهانات</div>
+            <div id="planeRoundBetsCount" class="font-mono font-black text-xs sm:text-sm mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- جدول الرهانات الحية -->
+        <div class="bg-[#1e2230] border border-slate-800 rounded-xl overflow-hidden shadow">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-[#252a3b] text-slate-300 font-bold border-b border-slate-700/80">
+                <th class="py-2.5 px-3 text-right">المستخدم</th>
+                <th class="py-2.5 px-2 text-center">المضاعف</th>
+                <th class="py-2.5 px-2 text-left">الرهان</th>
+                <th class="py-2.5 px-3 text-left">الربح</th>
+              </tr>
+            </thead>
+            <tbody id="planeLiveBetsBody" class="divide-y divide-slate-800/90 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. لعبة تفاحة الحظ (5 تفاحات بالصف صعوداً حتى 32.00x)               -->
+  <!-- ===================================================================== -->
+  <div id="view-apple" class="hidden min-h-screen flex-col bg-[#181a24] text-white pb-10">
+    <header class="bg-[#181a24] border-b border-slate-800 px-4 py-3 sticky top-0 z-20">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <button type="button" onclick="goToLobby()" class="text-white hover:text-[#f97316] text-xl font-bold p-1 transition">
+          ←
+        </button>
+        <button
+          type="button"
+          onclick="goToWallet('deposit')"
+          class="bg-[#232634] hover:bg-[#2c3042] border border-slate-700/80 rounded-full px-3.5 py-1.5 flex items-center gap-2 transition"
+        >
+          <span class="text-[#22c55e] font-black text-base leading-none">+</span>
+          <span class="user-balance-label font-mono font-extrabold text-xs sm:text-sm text-white" dir="ltr">250.00 ج.م</span>
+        </button>
+        <div class="font-black text-sm sm:text-base text-[#f97316]">تفاحة الحظ</div>
+      </div>
+    </header>
+
+    <main class="max-w-2xl w-full mx-auto px-3 sm:px-4 pt-3 space-y-3.5">
+      <div class="bg-[#232634] border border-slate-700/80 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="text-slate-400 font-bold">الصف النشط:</span>
+          <span id="appleLevelIndicator" class="font-mono font-black text-sm text-[#fb923c] mr-1">1 / 12</span>
+        </div>
+        <div>
+          <span class="text-slate-400 font-bold">المضاعف:</span>
+          <span id="appleMultIndicator" class="font-mono font-black text-sm text-[#22c55e] mr-1" dir="ltr">1.00x</span>
+        </div>
+        <div>
+          <span class="text-slate-400 font-bold">التفاح البايظ:</span>
+          <span id="appleRottenIndicator" class="font-mono font-black text-xs bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded">1 بايظة</span>
+        </div>
+      </div>
+
+      <div class="bg-[#1e2230] border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-xl">
+        <div id="appleRowsGrid" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-[#232634] border border-slate-700/80 rounded-xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <label for="appleStakeField" class="text-xs sm:text-sm font-bold text-slate-300">الرهان (ج.م):</label>
+            <input
+              type="number"
+              id="appleStakeField"
+              min="10"
+              step="10"
+              value="10"
+              class="w-28 bg-[#181a24] border border-slate-600 rounded-lg px-3 py-1.5 font-mono font-bold text-white outline-none"
+            />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="appleNewRoundBtn"
+              onclick="beginAppleGameRound()"
+              class="bg-[#f97316] hover:bg-[#ea580c] text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition"
+            >
+              بدء الجولة
+            </button>
+            <button
+              type="button"
+              id="appleTakeProfitBtn"
+              onclick="takeAppleProfit()"
+              disabled
+              class="bg-[#22c55e] disabled:bg-slate-700 disabled:text-slate-400 hover:bg-[#16a34a] text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition"
+            >
+              سحب الأرباح
+            </button>
+          </div>
+        </div>
+
+        <p id="appleGuidanceText" class="text-xs text-slate-300 font-semibold">
+          اختر واحدة من 5 تفاحات في الصف السفلي للصعود حتى 32.00x. تفاحة بايظة واحدة في المستويات 1–5 وتفاحتان بايظتان من المستوى 6.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. الألعاب السريعة الإضافية                                          -->
+  <!-- ===================================================================== -->
+  <div id="view-quickgame" class="hidden min-h-screen flex-col bg-[#181a24] text-white pb-10">
+    <header class="bg-[#181a24] border-b border-slate-800 px-4 py-3 sticky top-0 z-20">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <button type="button" onclick="goToLobby()" class="text-white hover:text-[#f97316] text-xl font-bold p-1 transition">
+          ←
+        </button>
+        <button
+          type="button"
+          onclick="goToWallet('deposit')"
+          class="bg-[#232634] border border-slate-700 rounded-full px-3.5 py-1.5 flex items-center gap-2"
+        >
+          <span class="text-[#22c55e] font-black text-base">+</span>
+          <span class="user-balance-label font-mono font-extrabold text-xs sm:text-sm" dir="ltr">250.00 ج.م</span>
+        </button>
+        <div id="quickGameNavTitle" class="font-black text-sm sm:text-base text-[#f97316]">لعبة سريعة</div>
+      </div>
+    </header>
+
+    <main class="max-w-2xl w-full mx-auto px-4 pt-5">
+      <div class="bg-[#232634] border border-slate-700 rounded-2xl p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 id="quickGameTitle" class="text-lg font-black text-white"></h2>
+          <span id="quickGameBadge" class="text-xs font-mono font-extrabold bg-[#f97316]/20 text-[#fb923c] px-2.5 py-1 rounded-lg"></span>
+        </div>
+
+        <p id="quickGameDescription" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+
+        <div class="flex items-center gap-3">
+          <label for="quickGameStakeInput" class="text-xs sm:text-sm font-bold text-slate-300">مبلغ اللعب (ج.م):</label>
+          <input
+            type="number"
+            id="quickGameStakeInput"
+            min="10"
+            step="10"
+            value="10"
+            class="w-32 bg-[#181a24] border border-slate-600 rounded-lg px-3 py-2 font-mono font-bold text-white outline-none"
+          />
+        </div>
+
+        <div id="quickGameButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"></div>
+
+        <div id="quickGameOutcomeBox" class="bg-[#181a24] border border-slate-700 rounded-xl p-3.5 text-xs sm:text-sm font-bold text-slate-200">
+          رصيدك الحالي 250.00 ج.م — اختر خياراً للبدء.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. حالة التطبيق المستقلة (رصيد ابتدائي 250.00 ج.م)
+     * =========================================================================
+     */
+    const AUTH_STORAGE_KEY = 'oneXWinnerStandaloneSession_v1';
+    const INITIAL_USER_BALANCE = 250.0;
+    const ROUND_PAUSE_SECONDS = 10.0;
+    const EXPLOSION_HOLD_MS = 2300;
+    const APPLE_MULTIPLIER_LADDER = [
+      1.22, 1.54, 1.96, 2.48, 3.15,
+      4.20, 5.85, 8.20, 11.50, 16.40,
+      23.20, 32.00
+    ];
+
+    const WALLET_CHANNELS = {
+      etisalat: {
+        id: 'etisalat',
+        title: 'Etisalat Cash',
+        phone: '01124554146',
+        line: 'NWH IS A WAYFARER 01124554146',
+        logoHtml: `
+          <span class="font-black text-4xl tracking-tight text-[#e60000]" dir="ltr">e&amp;</span>
+          <span class="text-xs font-bold text-[#e60000] -mt-1" dir="ltr">etisalat and</span>
+        `
+      },
+      vodafone: {
+        id: 'vodafone',
+        title: 'Vodafone Cash',
+        phone: '01043158754',
+        line: 'NWH IS A WAYFARER 01043158754',
+        logoHtml: `
+          <div class="w-11 h-11 rounded-full bg-[#e60000] flex items-center justify-center text-white">
+            <span class="w-5 h-5 rounded-full border-2 border-white inline-block"></span>
+          </div>
+          <span class="text-base font-extrabold text-[#e60000] mt-1" dir="ltr">vodafone</span>
+        `
+      },
+      orangeCash: {
+        id: 'orangeCash',
+        title: 'Orange cash',
+        phone: '01124554146',
+        line: 'NWH IS A WAYFARER 01124554146',
+        logoHtml: `
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 bg-[#ff7900] text-white font-black text-xs flex items-center justify-center rounded-sm" dir="ltr">orange</span>
+            <span class="font-extrabold text-base text-slate-900">اورنج كاش</span>
+          </div>
+        `
+      },
+      instapay: {
+        id: 'instapay',
+        title: 'Instapay',
+        phone: '01043158754',
+        line: 'NWH IS A WAYFARER 01043158754',
+        logoHtml: `
+          <span class="font-black italic text-2xl tracking-wider text-[#4b1c71]" dir="ltr">INSTA<span class="text-[#e11d48]">PAY</span></span>
+        `
+      }
+    };
+
+    const appState = {
+      balance: INITIAL_USER_BALANCE,
+      registered: false,
+      user: { username: '', password: '' },
+      activeScreen: 'auth',
+      lobbyCategory: 'all',
+      favorites: new Set(),
+      selectedChannel: 'etisalat',
+      transactions: []
+    };
+
+    const planeState = {
+      phase: 'COUNTDOWN', // 'COUNTDOWN' | 'FLYING' | 'EXPLODED'
+      countdownSec: ROUND_PAUSE_SECONDS,
+      currentMult: 1.0,
+      crashAt: 4.2,
+      elapsedFlightSec: 0,
+      flightDurationSec: 8.0,
+      explodeTimerId: null,
+      recentRounds: [
+        { mult: 2.38, ok: true },
+        { mult: 1.44, ok: false },
+        { mult: 7.95, ok: true },
+        { mult: 1.92, ok: false },
+        { mult: 3.40, ok: true },
+        { mult: 1.18, ok: false }
+      ],
+      betStake: 10,
+      reservedBet: null,
+      liveUserBet: null,
+      autoPlayEnabled: false,
+      totalRoundWins: 0.0,
+      totalRoundStakes: 0.0,
+      totalRoundBetsCount: 0,
+      tableRows: []
+    };
+
+    const appleState = {
+      inProgress: false,
+      done: false,
+      stake: 10,
+      rowIdx: 0,
+      mult: 1.0,
+      gridRows: []
+    };
+
+    let pCanvas = null;
+    let pCtx = null;
+    let pWidth = 600;
+    let pHeight = 240;
+    let pTrail = [];
+    let rafPrevTime = null;
+
+    /**
+     * =========================================================================
+     * 2. دوال التنسيق والرصيد والإشعارات والنسخ
+     * =========================================================================
+     */
+    function fmtMoney(n) {
+      const safe = Number.isFinite(Number(n)) ? Number(n) : 0;
+      return `${safe.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.م`;
+    }
+
+    function syncAllBalanceLabels() {
+      document.querySelectorAll('.user-balance-label').forEach((el) => {
+        el.textContent = fmtMoney(appState.balance);
+      });
+      const userLbl = document.getElementById('walletCurrentUserText');
+      if (userLbl) {
+        userLbl.textContent = appState.user.username || 'مستخدم';
+      }
+      refreshPlaneActionButton();
+      refreshAppleButtons();
+    }
+
+    let toastTimeout = null;
+    function notifyUser(msg, kind = 'info') {
+      const box = document.getElementById('appToast');
+      const txt = document.getElementById('appToastMessage');
+      if (!box || !txt) return;
+
+      txt.textContent = msg;
+      if (kind === 'error') {
+        box.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[160] w-[92%] max-w-md rounded-2xl px-4 py-3 shadow-2xl border border-rose-500/50 bg-rose-950 text-rose-100 text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all';
+      } else if (kind === 'success') {
+        box.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[160] w-[92%] max-w-md rounded-2xl px-4 py-3 shadow-2xl border border-emerald-500/50 bg-emerald-950 text-emerald-100 text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all';
+      } else {
+        box.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[160] w-[92%] max-w-md rounded-2xl px-4 py-3 shadow-2xl border border-slate-600 bg-slate-900 text-white text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all';
+      }
+      box.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => dismissToast(), 3500);
+    }
+
+    function dismissToast() {
+      const box = document.getElementById('appToast');
+      if (box) box.classList.add('hidden');
+    }
+
+    function copyTextValue(val, okMessage) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).then(() => notifyUser(okMessage, 'success')).catch(() => fallbackCopyText(val, okMessage));
+      } else {
+        fallbackCopyText(val, okMessage);
+      }
+    }
+
+    function fallbackCopyText(val, okMessage) {
+      const area = document.createElement('textarea');
+      area.value = val;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+        notifyUser(okMessage, 'success');
+      } catch (err) {
+        notifyUser('تعذر النسخ التلقائي', 'error');
+      }
+      document.body.removeChild(area);
+    }
+
+    /**
+     * =========================================================================
+     * 3. التسجيل والدخول في الزيارة الأولى وحفظ الجلسة
+     * =========================================================================
+     */
+    function createRandomId() {
+      let out = '';
+      for (let i = 0; i < 11; i++) {
+        out += String(Math.floor(Math.random() * 10));
+      }
+      return out;
+    }
+
+    function createRandomSecret() {
+      const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let out = '';
+      for (let i = 0; i < 8; i++) {
+        out += pool.charAt(Math.floor(Math.random() * pool.length));
+      }
+      return out;
+    }
+
+    function restoreSessionFromStorage() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (data && data.registered && data.username) {
+          appState.registered = true;
+          appState.user = { username: data.username, password: data.password || '' };
+          return true;
+        }
+      } catch (err) {
+        return false;
+      }
+      return false;
+    }
+
+    function persistSession(username, password) {
+      appState.registered = true;
+      appState.user = { username, password };
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
+          registered: true,
+          username,
+          password
+        }));
+      } catch (err) {}
+    }
+
+    function openAuthForm(type) {
+      ['authCardMain', 'authFormOneClick', 'authFormEmail', 'authFormPhone', 'authFormLogin'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const map = {
+        oneclick: 'authFormOneClick',
+        email: 'authFormEmail',
+        phone: 'authFormPhone',
+        login: 'authFormLogin'
+      };
+      const target = document.getElementById(map[type]);
+      if (target) target.classList.remove('hidden');
+    }
+
+    function returnToAuthMain() {
+      ['authFormOneClick', 'authFormEmail', 'authFormPhone', 'authFormLogin'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      document.getElementById('authCardMain').classList.remove('hidden');
+    }
+
+    function openRegistrationSuccess(username, password) {
+      persistSession(username, password);
+      document.getElementById('confirmUsernameVal').textContent = username;
+      document.getElementById('confirmPasswordVal').textContent = password;
+      document.getElementById('regSuccessPopup').classList.remove('hidden');
+    }
+
+    function submitOneClickRegister(e) {
+      e.preventDefault();
+      openRegistrationSuccess(createRandomId(), createRandomSecret());
+    }
+
+    function submitEmailRegister(e) {
+      e.preventDefault();
+      const u = (document.getElementById('emailRegUser').value || '').trim();
+      const p = (document.getElementById('emailRegPass').value || '').trim();
+      openRegistrationSuccess(u || createRandomId(), p || createRandomSecret());
+    }
+
+    function submitPhoneRegister(e) {
+      e.preventDefault();
+      const ph = (document.getElementById('phoneRegNumber').value || '').trim();
+      const p = (document.getElementById('phoneRegPass').value || '').trim();
+      openRegistrationSuccess(ph || createRandomId(), p || createRandomSecret());
+    }
+
+    function submitLoginForm(e) {
+      e.preventDefault();
+      const idVal = (document.getElementById('loginIdField').value || '').trim();
+      const passVal = (document.getElementById('loginPassField').value || '').trim();
+      persistSession(idVal || createRandomId(), passVal || createRandomSecret());
+      appState.balance = INITIAL_USER_BALANCE;
+      syncAllBalanceLabels();
+      showScreen('lobby');
+      notifyUser('تم تسجيل الدخول بنجاح — رصيدك 250.00 ج.م.', 'success');
+    }
+
+    function copyAccountInfo() {
+      const u = document.getElementById('confirmUsernameVal').textContent.trim();
+      const p = document.getElementById('confirmPasswordVal').textContent.trim();
+      copyTextValue(`اسم المستخدم: ${u} | كلمة المرور: ${p}`, 'تم نسخ بيانات الحساب.');
+    }
+
+    function shareAccountInfo() {
+      const u = document.getElementById('confirmUsernameVal').textContent.trim();
+      const p = document.getElementById('confirmPasswordVal').textContent.trim();
+      const msg = `1X WINNER — اسم المستخدم: ${u} | كلمة المرور: ${p}`;
+      if (navigator.share) {
+        navigator.share({ title: 'حسابي', text: msg }).catch(() => copyTextValue(msg, 'تم نسخ بيانات الحساب للمشاركة.'));
+      } else {
+        copyTextValue(msg, 'تم نسخ بيانات الحساب للمشاركة.');
+      }
+    }
+
+    function finishRegistrationStep() {
+      document.getElementById('regSuccessPopup').classList.add('hidden');
+      appState.balance = INITIAL_USER_BALANCE;
+      syncAllBalanceLabels();
+      showScreen('lobby');
+      notifyUser('أهلاً بك في 1X WINNER — تم إضافة 250.00 ج.م إلى رصيدك.', 'success');
+    }
+
+    function switchAccountSession() {
+      try {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      } catch (err) {}
+      appState.registered = false;
+      appState.balance = INITIAL_USER_BALANCE;
+      returnToAuthMain();
+      syncAllBalanceLabels();
+      showScreen('auth');
+      notifyUser('تم تسجيل الخروج لفتح حساب جديد.', 'info');
+    }
+
+    /**
+     * =========================================================================
+     * 4. التنقل بين الشاشات والردهة والمحفظة والإيداع والسحب
+     * =========================================================================
+     */
+    function showScreen(name) {
+      ['view-auth', 'view-lobby', 'view-wallet', 'view-plane', 'view-apple', 'view-quickgame'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+
+      appState.activeScreen = name;
+      if (name === 'auth') {
+        const v = document.getElementById('view-auth');
+        v.classList.remove('hidden');
+        v.classList.add('flex');
+      } else if (name === 'lobby') {
+        document.getElementById('view-lobby').classList.remove('hidden');
+      } else if (name === 'wallet') {
+        document.getElementById('view-wallet').classList.remove('hidden');
+        renderTransactionsList();
+      } else if (name === 'plane') {
+        const v = document.getElementById('view-plane');
+        v.classList.remove('hidden');
+        v.classList.add('flex');
+        fitPlaneCanvas();
+      } else if (name === 'apple') {
+        const v = document.getElementById('view-apple');
+        v.classList.remove('hidden');
+        v.classList.add('flex');
+        if (!appleState.gridRows.length) {
+          prepareApplePreview();
+        }
+      } else if (name === 'quickgame') {
+        const v = document.getElementById('view-quickgame');
+        v.classList.remove('hidden');
+        v.classList.add('flex');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      syncAllBalanceLabels();
+    }
+
+    function goToLobby() {
+      showScreen('lobby');
+    }
+
+    function goToWallet(section = 'deposit') {
+      showScreen('wallet');
+      switchWalletSection(section);
+    }
+
+    function switchWalletSection(section) {
+      ['deposit', 'withdraw', 'bonuses', 'cashback'].forEach((sec) => {
+        const tabBtn = document.getElementById(`wTab-${sec}`);
+        const panel = document.getElementById(`walletSection-${sec}`);
+        if (tabBtn) {
+          tabBtn.className = sec === section
+            ? 'py-2 rounded-xl text-xs font-extrabold bg-[#741714] text-white transition'
+            : 'py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition';
+        }
+        if (panel) {
+          panel.classList.toggle('hidden', sec !== section);
+        }
+      });
+    }
+
+    function toggleSearchBar() {
+      const wrap = document.getElementById('lobbySearchWrapper');
+      wrap.classList.toggle('hidden');
+      if (!wrap.classList.contains('hidden')) {
+        document.getElementById('lobbySearchField').focus();
+      }
+    }
+
+    function applyCategoryFilter(cat) {
+      appState.lobbyCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach((btn) => {
+        btn.className = 'cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#f1f5f9] text-slate-700 hover:bg-slate-200/70 transition shrink-0';
+      });
+      const activeIdMap = {
+        all: 'filter-all',
+        forYou: 'filter-forYou',
+        best: 'filter-best',
+        lottery: 'filter-lottery'
+      };
+      if (activeIdMap[cat]) {
+        const activeBtn = document.getElementById(activeIdMap[cat]);
+        if (activeBtn) {
+          activeBtn.className = 'cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#007aff] text-white transition shrink-0';
+        }
+      }
+      refreshLobbyCards();
+    }
+
+    function refreshLobbyCards() {
+      const q = (document.getElementById('lobbySearchField')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.lobby-game-card').forEach((card) => {
+        const cats = (card.getAttribute('data-category') || '').split(' ');
+        const name = (card.getAttribute('data-name') || '').toLowerCase();
+        const matchesQuery = !q || name.includes(q);
+
+        let matchesCat = true;
+        if (appState.lobbyCategory === 'favorites') {
+          matchesCat = card.querySelector('.game-fav-btn')?.dataset.fav === '1';
+        } else if (appState.lobbyCategory !== 'all') {
+          matchesCat = cats.includes(appState.lobbyCategory);
+        }
+        card.classList.toggle('hidden', !(matchesCat && matchesQuery));
+      });
+    }
+
+    function toggleGameFav(key, btn) {
+      const active = btn.dataset.fav === '1';
+      if (active) {
+        btn.dataset.fav = '0';
+        btn.textContent = '☆';
+        appState.favorites.delete(key);
+      } else {
+        btn.dataset.fav = '1';
+        btn.textContent = '★';
+        appState.favorites.add(key);
+      }
+      if (appState.lobbyCategory === 'favorites') {
+        refreshLobbyCards();
+      }
+    }
+
+    function openChannelDepositModal(channelKey) {
+      const chObj = WALLET_CHANNELS[channelKey] || WALLET_CHANNELS.etisalat;
+      appState.selectedChannel = chObj.id;
+
+      document.getElementById('channelModalBrand').innerHTML = chObj.logoHtml;
+      document.getElementById('channelRecipientDisplay').textContent = chObj.line;
+      document.getElementById('channelAmountInput').value = '15.00';
+      document.getElementById('channelSenderWalletInput').value = '';
+      document.getElementById('channelProofFileInput').value = '';
+      document.getElementById('channelProofFileName').textContent = 'اختياري';
+
+      document.getElementById('channelDepositModal').classList.remove('hidden');
+    }
+
+    function closeChannelDepositModal() {
+      document.getElementById('channelDepositModal').classList.add('hidden');
+    }
+
+    function copySelectedChannelNumber() {
+      const chObj = WALLET_CHANNELS[appState.selectedChannel] || WALLET_CHANNELS.etisalat;
+      copyTextValue(chObj.phone, `تم نسخ رقم ${chObj.title}: ${chObj.phone}`);
+    }
+
+    function updateProofFileLabel(input) {
+      const lbl = document.getElementById('channelProofFileName');
+      if (!input.files || !input.files[0]) {
+        lbl.textContent = 'اختياري';
+        return;
+      }
+      const f = input.files[0];
+      if (f.size > 20 * 1024 * 1024) {
+        notifyUser('حجم الملف يتجاوز 20 ميغا بايت.', 'error');
+        input.value = '';
+        lbl.textContent = 'اختياري';
+        return;
+      }
+      lbl.textContent = f.name;
+    }
+
+    function submitChannelDeposit(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('channelAmountInput').value);
+      const senderWallet = (document.getElementById('channelSenderWalletInput').value || '').trim();
+      const chObj = WALLET_CHANNELS[appState.selectedChannel] || WALLET_CHANNELS.etisalat;
+
+      if (!Number.isFinite(amount) || amount < 15 || amount > 20000) {
+        notifyUser('المبلغ المسموح بين 15.00 و 20,000.00 EGP.', 'error');
+        return;
+      }
+      if (!senderWallet) {
+        notifyUser('يرجى إدخال رقم المحفظة أو المرجع.', 'error');
+        return;
+      }
+
+      appState.balance = Number((appState.balance + amount).toFixed(2));
+      const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      appState.transactions.unshift({
+        type: 'deposit',
+        title: `إيداع ${chObj.title} (${chObj.phone})`,
+        detail: `من: ${senderWallet} • ${nowTime}`,
+        amountText: `+${amount.toFixed(2)} ج.م`,
+        positive: true
+      });
+
+      syncAllBalanceLabels();
+      renderTransactionsList();
+      closeChannelDepositModal();
+      notifyUser(`تم تأكيد الإيداع وإضافة ${fmtMoney(amount)} إلى رصيدك.`, 'success');
+    }
+
+    function processWithdrawSubmit(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('withdrawAmtField').value);
+      const destWallet = (document.getElementById('withdrawWalletField').value || '').trim();
+
+      if (!Number.isFinite(amount) || amount < 15) {
+        notifyUser('الحد الأدنى للسحب 15.00 ج.م.', 'error');
+        return;
+      }
+      if (amount > appState.balance) {
+        notifyUser(`رصيدك الحالي ${fmtMoney(appState.balance)} غير كافٍ للسحب.`, 'error');
+        return;
+      }
+      if (!destWallet) {
+        notifyUser('يرجى إدخال رقم المحفظة المستلمة.', 'error');
+        return;
+      }
+
+      appState.balance = Number((appState.balance - amount).toFixed(2));
+      const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      appState.transactions.unshift({
+        type: 'withdraw',
+        title: `سحب إلى ${destWallet}`,
+        detail: `${nowTime}`,
+        amountText: `-${amount.toFixed(2)} ج.م`,
+        positive: false
+      });
+
+      document.getElementById('withdrawAmtField').value = '';
+      document.getElementById('withdrawWalletField').value = '';
+      syncAllBalanceLabels();
+      renderTransactionsList();
+      notifyUser(`تم تنفيذ طلب السحب بقيمة ${fmtMoney(amount)}.`, 'success');
+    }
+
+    function renderTransactionsList() {
+      const box = document.getElementById('txLogContainer');
+      const badge = document.getElementById('txLogBadge');
+      if (!box || !badge) return;
+
+      badge.textContent = `${appState.transactions.length} معاملة`;
+      if (!appState.transactions.length) {
+        box.innerHTML = '<p class="text-slate-400 font-semibold">لا توجد معاملات مسجلة حتى الآن.</p>';
+        return;
+      }
+
+      box.innerHTML = appState.transactions
+        .map((tx) => {
+          const amtCls = tx.positive ? 'text-emerald-700' : 'text-rose-700';
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+              <div>
+                <div class="font-extrabold text-slate-800">${tx.title}</div>
+                <div class="text-[11px] text-slate-500 font-mono">${tx.detail}</div>
+              </div>
+              <div class="font-mono font-black ${amtCls}" dir="ltr">${tx.amountText}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * =========================================================================
+     * 5. لعبة الطائرة المستمرة (صعود بطيء بالثواني حتى الانفجار + 10 ثوانٍ)
+     * =========================================================================
+     */
+    function openGameView(gameKey) {
+      if (gameKey === 'plane') {
+        showScreen('plane');
+        return;
+      }
+      if (gameKey === 'apple') {
+        showScreen('apple');
+        return;
+      }
+      buildQuickGameView(gameKey);
+      showScreen('quickgame');
+    }
+
+    function togglePlaneSubView(sub) {
+      const rulesBox = document.getElementById('planeRulesBox');
+      const gameBox = document.getElementById('planeGameContainer');
+      const rBtn = document.getElementById('planeSubRulesBtn');
+      const gBtn = document.getElementById('planeSubGameBtn');
+
+      if (sub === 'rules') {
+        rulesBox.classList.remove('hidden');
+        gameBox.classList.add('hidden');
+        rBtn.className = 'bg-[#f97316] text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow transition';
+        gBtn.className = 'bg-[#232634] border border-[#f97316] text-[#f97316] font-extrabold text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition';
+      } else {
+        rulesBox.classList.add('hidden');
+        gameBox.classList.remove('hidden');
+        gBtn.className = 'bg-[#f97316] text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow transition';
+        rBtn.className = 'bg-[#232634] border border-[#f97316] text-[#f97316] font-extrabold text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition';
+      }
+    }
+
+    function setPlaneStakePreset(val) {
+      planeState.betStake = val;
+      document.getElementById('planeBetInput').value = val;
+    }
+
+    function togglePlaneAutoMode() {
+      planeState.autoPlayEnabled = !planeState.autoPlayEnabled;
+      const btn = document.getElementById('planeAutoBtn');
+      if (planeState.autoPlayEnabled) {
+        btn.className = 'w-full py-2 px-2 rounded-lg bg-[#f97316] text-white font-extrabold text-xs leading-tight shadow transition';
+        btn.textContent = 'اللعب التلقائي مفعل';
+        if (planeState.phase === 'COUNTDOWN' && !planeState.reservedBet) {
+          reservePlaneStake(true);
+        }
+      } else {
+        btn.className = 'w-full py-2 px-2 rounded-lg border border-[#f97316] bg-[#181a24] text-[#f97316] font-extrabold text-xs leading-tight hover:bg-[#f97316]/10 transition';
+        btn.textContent = 'تفعيل اللعب التلقائي';
+      }
+    }
+
+    function pickNextCrashMultiplier() {
+      const u = Math.random();
+      if (u < 0.25) return Number((1.35 + Math.random() * 0.90).toFixed(2));
+      if (u < 0.78) return Number((2.25 + Math.random() * 4.10).toFixed(2));
+      return Number((6.40 + Math.random() * 7.60).toFixed(2));
+    }
+
+    function populateRoundBets(crashMult) {
+      const stakesPool = [2000, 800, 600, 50, 150, 250, 1000, 500, 100, 20, 350, 75, 450, 1200];
+      const chosen = [...stakesPool].sort(() => Math.random() - 0.5).slice(0, 11);
+
+      let totalStakes = 0;
+      const rows = chosen.map((st, idx) => {
+        totalStakes += st;
+        const tail = String(Math.floor(10 + Math.random() * 89));
+
+        // أهداف سحب متنوعة: منتصف الدور، حوالي 2.00x، حوالي 3.00x، أو انتظار الانفجار للخسارة
+        let cashOutTarget = null;
+        const bucket = (idx + Math.floor(Math.random() * 4)) % 4;
+        if (bucket === 0 && crashMult > 1.45) {
+          cashOutTarget = Number((1.35 + Math.random() * 0.35).toFixed(2));
+        } else if (bucket === 1 && crashMult >= 2.0) {
+          cashOutTarget = 2.0;
+        } else if (bucket === 2 && crashMult >= 3.0) {
+          cashOutTarget = 3.0;
+        }
+        if (cashOutTarget !== null && cashOutTarget >= crashMult) {
+          cashOutTarget = null;
+        }
+
+        return {
+          user: `*********${tail}`,
+          stake: st,
+          cashOutTarget,
+          cashed: false,
+          multLabel: 'x0',
+          stakeLabel: st.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          winLabel: '0',
+          won: false
+        };
+      });
+
+      planeState.tableRows = rows;
+      planeState.totalRoundStakes = totalStakes;
+      planeState.totalRoundBetsCount = rows.length;
+      planeState.totalRoundWins = 0.0;
+
+      document.getElementById('planeRoundBetsSum').textContent = fmtMoney(planeState.totalRoundStakes);
+      document.getElementById('planeRoundBetsCount').textContent = String(planeState.totalRoundBetsCount);
+      document.getElementById('planeRoundWinsSum').textContent = fmtMoney(0);
+      renderPlaneBetsTable();
+    }
+
+    function advanceSimulatedBets(nowMult) {
+      let updated = false;
+      let winsAcc = 0;
+
+      planeState.tableRows.forEach((row) => {
+        if (!row.cashed && row.cashOutTarget !== null && nowMult >= row.cashOutTarget) {
+          row.cashed = true;
+          row.won = true;
+          row.multLabel = `x${row.cashOutTarget.toFixed(2)}`;
+          const payout = Number((row.stake * row.cashOutTarget).toFixed(2));
+          row.winLabel = payout.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          updated = true;
+        }
+        if (row.won) {
+          winsAcc += Number(String(row.winLabel).replace(/,/g, '')) || 0;
+        }
+      });
+
+      if (updated) {
+        planeState.totalRoundWins = Number(winsAcc.toFixed(2));
+        document.getElementById('planeRoundWinsSum').textContent = fmtMoney(planeState.totalRoundWins);
+        renderPlaneBetsTable();
+      }
+    }
+
+    function beginInterRoundCountdown() {
+      if (planeState.explodeTimerId) {
+        clearTimeout(planeState.explodeTimerId);
+        planeState.explodeTimerId = null;
+      }
+
+      planeState.phase = 'COUNTDOWN';
+      planeState.countdownSec = ROUND_PAUSE_SECONDS;
+      planeState.currentMult = 1.0;
+      planeState.elapsedFlightSec = 0;
+      planeState.liveUserBet = null;
+      pTrail = [];
+
+      // تفريغ جدول الرهانات أثناء عدّاد الـ 10 ثوانٍ وتجديده في الجولة التالية
+      planeState.tableRows = [];
+      planeState.totalRoundWins = 0.0;
+      planeState.totalRoundStakes = 0.0;
+      planeState.totalRoundBetsCount = 0;
+      document.getElementById('planeRoundWinsSum').textContent = fmtMoney(0);
+      document.getElementById('planeRoundBetsSum').textContent = fmtMoney(0);
+      document.getElementById('planeRoundBetsCount').textContent = '0';
+      renderPlaneBetsTable();
+
+      planeState.crashAt = pickNextCrashMultiplier();
+      document.getElementById('planeCrashTargetDisplay').textContent = `${planeState.crashAt.toFixed(2)}x`;
+
+      if (planeState.autoPlayEnabled && !planeState.reservedBet) {
+        reservePlaneStake(true);
+      }
+
+      document.getElementById('planeWaitTimerNum').textContent = String(Math.ceil(planeState.countdownSec));
+      document.getElementById('planeWaitOverlay').classList.remove('hidden');
+      document.getElementById('planeMultOverlay').classList.add('hidden');
+      refreshPlaneActionButton();
+    }
+
+    function beginPlaneFlight() {
+      planeState.phase = 'FLYING';
+      planeState.countdownSec = 0;
+      planeState.currentMult = 1.0;
+      planeState.elapsedFlightSec = 0;
+
+      // صعود هادئ ومتوازن بالثواني من 1.00x حتى الوصول إلى crashAt بالضبط
+      const target = Math.max(1.05, planeState.crashAt);
+      planeState.flightDurationSec = Math.max(4.5, Math.min(22.0, 4.2 + (target - 1.0) * 1.45));
+
+      pTrail = [{ x: 34, y: pHeight - 26 }];
+
+      if (planeState.reservedBet && planeState.reservedBet.stake > 0) {
+        planeState.liveUserBet = {
+          stake: planeState.reservedBet.stake,
+          cashed: false,
+          payout: 0
+        };
+        planeState.reservedBet = null;
+      }
+
+      populateRoundBets(planeState.crashAt);
+
+      document.getElementById('planeWaitOverlay').classList.add('hidden');
+      document.getElementById('planeMultOverlay').classList.remove('hidden');
+      const multEl = document.getElementById('planeCurrentMultText');
+      if (multEl) {
+        multEl.className = 'font-mono font-black text-3xl sm:text-4xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]';
+        multEl.textContent = '1.00x';
+      }
+      refreshPlaneActionButton();
+    }
+
+    function handlePlaneExplosion() {
+      if (planeState.phase === 'EXPLODED') return;
+      planeState.phase = 'EXPLODED';
+      const finalVal = planeState.crashAt;
+      planeState.currentMult = finalVal;
+
+      const multEl = document.getElementById('planeCurrentMultText');
+      if (multEl) {
+        multEl.className = 'font-mono font-black text-3xl sm:text-4xl text-rose-400 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]';
+        multEl.textContent = `${finalVal.toFixed(2)}x • انفجار`;
+      }
+
+      planeState.recentRounds.unshift({ mult: finalVal, ok: finalVal >= 2.0 });
+      if (planeState.recentRounds.length > 14) {
+        planeState.recentRounds.pop();
+      }
+      renderPlaneHistoryBar();
+
+      if (planeState.liveUserBet && !planeState.liveUserBet.cashed) {
+        const lost = planeState.liveUserBet.stake;
+        planeState.liveUserBet = null;
+        notifyUser(`انفجرت الطائرة عند ${finalVal.toFixed(2)}x — خسارة ${fmtMoney(lost)}.`, 'error');
+      } else {
+        planeState.liveUserBet = null;
+      }
+
+      planeState.tableRows.forEach((row) => {
+        if (!row.cashed) {
+          row.won = false;
+          row.multLabel = 'x0';
+          row.winLabel = '0';
+        }
+      });
+      renderPlaneBetsTable();
+      refreshPlaneActionButton();
+      syncAllBalanceLabels();
+
+      if (planeState.explodeTimerId) {
+        clearTimeout(planeState.explodeTimerId);
+      }
+      planeState.explodeTimerId = setTimeout(() => {
+        beginInterRoundCountdown();
+      }, EXPLOSION_HOLD_MS);
+    }
+
+    function reservePlaneStake(isAuto = false) {
+      const inp = document.getElementById('planeBetInput');
+      const raw = isAuto ? (planeState.betStake || Number(inp.value) || 10) : Number(inp.value);
+      const stake = Number((raw || 0).toFixed(2));
+
+      if (!Number.isFinite(stake) || stake <= 0) {
+        if (!isAuto) notifyUser('أدخل مبلغ رهان صحيح.', 'error');
+        return;
+      }
+      if (stake > appState.balance) {
+        if (!isAuto) {
+          notifyUser(`رصيدك الحالي ${fmtMoney(appState.balance)} غير كافٍ. قم بالإيداع أولاً.`, 'error');
+        } else {
+          planeState.autoPlayEnabled = false;
+          const autoBtn = document.getElementById('planeAutoBtn');
+          if (autoBtn) {
+            autoBtn.className = 'w-full py-2 px-2 rounded-lg border border-[#f97316] bg-[#181a24] text-[#f97316] font-extrabold text-xs leading-tight hover:bg-[#f97316]/10 transition';
+            autoBtn.textContent = 'تفعيل اللعب التلقائي';
+          }
+        }
+        return;
+      }
+
+      if (planeState.reservedBet) {
+        appState.balance = Number((appState.balance + planeState.reservedBet.stake).toFixed(2));
+        planeState.reservedBet = null;
+        syncAllBalanceLabels();
+        if (!isAuto) notifyUser('تم إلغاء الرهان وإرجاع المبلغ.', 'info');
+        return;
+      }
+
+      appState.balance = Number((appState.balance - stake).toFixed(2));
+      planeState.reservedBet = { stake };
+      syncAllBalanceLabels();
+      if (!isAuto) notifyUser(`تم حجز رهان بقيمة ${fmtMoney(stake)}.`, 'success');
+    }
+
+    function cashOutUserPlaneBet() {
+      if (planeState.phase !== 'FLYING' || !planeState.liveUserBet || planeState.liveUserBet.cashed) {
+        return;
+      }
+      const mult = planeState.currentMult;
+      const winAmt = Number((planeState.liveUserBet.stake * mult).toFixed(2));
+      planeState.liveUserBet.cashed = true;
+      planeState.liveUserBet.payout = winAmt;
+
+      appState.balance = Number((appState.balance + winAmt).toFixed(2));
+      syncAllBalanceLabels();
+      notifyUser(`تم سحب الأرباح عند ${mult.toFixed(2)}x بقيمة ${fmtMoney(winAmt)}!`, 'success');
+    }
+
+    function onPlanePrimaryAction() {
+      if (planeState.phase === 'FLYING' && planeState.liveUserBet && !planeState.liveUserBet.cashed) {
+        cashOutUserPlaneBet();
+        return;
+      }
+      reservePlaneStake(false);
+    }
+
+    function refreshPlaneActionButton() {
+      const btn = document.getElementById('planePrimaryBtn');
+      if (!btn) return;
+
+      if (planeState.phase === 'FLYING' && planeState.liveUserBet && !planeState.liveUserBet.cashed) {
+        const preview = (planeState.liveUserBet.stake * planeState.currentMult).toFixed(2);
+        btn.className = 'w-full flex-1 min-h-[76px] rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-black text-base sm:text-lg leading-snug shadow-md transition flex flex-col items-center justify-center text-center px-2';
+        btn.innerHTML = `<span>سحب الأرباح</span><span class="font-mono text-xs sm:text-sm">${preview} ج.م</span>`;
+        return;
+      }
+
+      if (planeState.reservedBet) {
+        btn.className = 'w-full flex-1 min-h-[76px] rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-black text-sm sm:text-base leading-snug shadow-md transition flex flex-col items-center justify-center text-center px-2';
+        btn.innerHTML = `<span>إلغاء الرهان</span><span class="font-mono text-xs">${fmtMoney(planeState.reservedBet.stake)}</span>`;
+        return;
+      }
+
+      btn.className = 'w-full flex-1 min-h-[76px] rounded-xl bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.98] text-white font-black text-base sm:text-lg leading-snug shadow-md transition flex items-center justify-center text-center px-2';
+      btn.textContent = planeState.phase === 'COUNTDOWN' ? 'رهان الجولة' : 'رهان الجولة التالية';
+    }
+
+    function renderPlaneHistoryBar() {
+      const bar = document.getElementById('planePastRoundsBar');
+      if (!bar) return;
+      bar.innerHTML = planeState.recentRounds
+        .map((item) => {
+          const cls = item.ok
+            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+          return `<span class="px-2.5 py-1 rounded-full text-xs font-mono font-extrabold border ${cls} shrink-0" dir="ltr">${item.mult.toFixed(2)}x</span>`;
+        })
+        .join('');
+    }
+
+    function renderPlaneBetsTable() {
+      const body = document.getElementById('planeLiveBetsBody');
+      if (!body) return;
+
+      if (!planeState.tableRows.length) {
+        body.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-5 px-3 text-center text-xs text-slate-400 font-sans font-bold">
+              جاري تجهيز رهانات الجولة التالية...
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      body.innerHTML = planeState.tableRows
+        .map((r) => {
+          const mCls = r.won ? 'text-emerald-400 font-extrabold' : 'text-slate-400';
+          const wCls = r.won ? 'text-amber-400 font-extrabold' : 'text-slate-500';
+          return `
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-2 px-3 text-right text-slate-300 text-xs">${r.user}</td>
+              <td class="py-2 px-2 text-center text-xs ${mCls}" dir="ltr">${r.multLabel}</td>
+              <td class="py-2 px-2 text-left text-slate-200 text-xs" dir="ltr">${r.stakeLabel}</td>
+              <td class="py-2 px-3 text-left text-xs ${wCls}" dir="ltr">${r.winLabel}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function fitPlaneCanvas() {
+      pCanvas = document.getElementById('standalonePlaneCanvas');
+      if (!pCanvas) return;
+      const box = pCanvas.parentElement;
+      if (!box) return;
+      const r = box.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      pWidth = Math.max(280, Math.floor(r.width));
+      pHeight = Math.max(180, Math.floor(r.height));
+      pCanvas.width = Math.floor(pWidth * dpr);
+      pCanvas.height = Math.floor(pHeight * dpr);
+      pCtx = pCanvas.getContext('2d');
+      if (pCtx) {
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    function paintPlaneCanvas() {
+      if (!pCtx) return;
+      pCtx.clearRect(0, 0, pWidth, pHeight);
+
+      const grad = pCtx.createLinearGradient(0, 0, 0, pHeight);
+      grad.addColorStop(0, '#161926');
+      grad.addColorStop(1, '#202538');
+      pCtx.fillStyle = grad;
+      pCtx.fillRect(0, 0, pWidth, pHeight);
+
+      pCtx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+      pCtx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (pHeight / 5) * i;
+        pCtx.beginPath();
+        pCtx.moveTo(24, y);
+        pCtx.lineTo(pWidth - 14, y);
+        pCtx.stroke();
+      }
+
+      if (planeState.phase === 'COUNTDOWN') return;
+
+      const x0 = 34;
+      const y0 = pHeight - 26;
+      const x1 = pWidth - 36;
+      const y1 = 34;
+
+      const cp = Math.max(1.05, planeState.crashAt);
+      const frac = Math.max(0, Math.min(1, (planeState.currentMult - 1.0) / Math.max(0.05, cp - 1.0)));
+
+      const px = x0 + (x1 - x0) * Math.pow(frac, 0.88);
+      const py = y0 - (y0 - y1) * Math.pow(frac, 1.12);
+
+      const tailPt = pTrail[pTrail.length - 1];
+      if (!tailPt || Math.hypot(px - tailPt.x, py - tailPt.y) > 1.5) {
+        pTrail.push({ x: px, y: py });
+      }
+
+      if (pTrail.length > 1) {
+        pCtx.beginPath();
+        pCtx.moveTo(pTrail[0].x, y0);
+        for (let i = 0; i < pTrail.length; i++) {
+          pCtx.lineTo(pTrail[i].x, pTrail[i].y);
+        }
+        pCtx.lineTo(pTrail[pTrail.length - 1].x, y0);
+        pCtx.closePath();
+        const fillG = pCtx.createLinearGradient(0, y1, 0, y0);
+        fillG.addColorStop(0, 'rgba(249, 115, 22, 0.28)');
+        fillG.addColorStop(1, 'rgba(249, 115, 22, 0.02)');
+        pCtx.fillStyle = fillG;
+        pCtx.fill();
+
+        pCtx.beginPath();
+        pCtx.moveTo(pTrail[0].x, pTrail[0].y);
+        for (let i = 1; i < pTrail.length; i++) {
+          pCtx.lineTo(pTrail[i].x, pTrail[i].y);
+        }
+        pCtx.strokeStyle = planeState.phase === 'EXPLODED' ? '#ef4444' : '#f97316';
+        pCtx.lineWidth = 3.5;
+        pCtx.lineCap = 'round';
+        pCtx.lineJoin = 'round';
+        pCtx.stroke();
+      }
+
+      pCtx.save();
+      pCtx.translate(px, py);
+
+      if (planeState.phase === 'EXPLODED') {
+        pCtx.fillStyle = '#ef4444';
+        pCtx.beginPath();
+        pCtx.arc(0, 0, 16, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.fillStyle = '#fde047';
+        pCtx.beginPath();
+        pCtx.arc(0, 0, 8, 0, Math.PI * 2);
+        pCtx.fill();
+      } else {
+        pCtx.rotate(-0.34);
+        pCtx.fillStyle = '#facc15';
+        pCtx.beginPath();
+        pCtx.moveTo(-16, 0);
+        pCtx.lineTo(-28, -4);
+        pCtx.lineTo(-24, 0);
+        pCtx.lineTo(-28, 4);
+        pCtx.closePath();
+        pCtx.fill();
+
+        pCtx.fillStyle = '#fb923c';
+        pCtx.beginPath();
+        pCtx.moveTo(22, 0);
+        pCtx.lineTo(-14, -10);
+        pCtx.lineTo(-8, 0);
+        pCtx.lineTo(-14, 10);
+        pCtx.closePath();
+        pCtx.fill();
+
+        pCtx.fillStyle = '#fef08a';
+        pCtx.beginPath();
+        pCtx.arc(4, -2, 3.2, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+
+      pCtx.restore();
+    }
+
+    function stepPlaneLoop(ts) {
+      if (rafPrevTime === null) rafPrevTime = ts;
+      const dt = Math.max(0, Math.min(0.1, (ts - rafPrevTime) / 1000));
+      rafPrevTime = ts;
+
+      if (planeState.phase === 'COUNTDOWN') {
+        planeState.countdownSec = Math.max(0, planeState.countdownSec - dt);
+        const timerEl = document.getElementById('planeWaitTimerNum');
+        if (timerEl) {
+          timerEl.textContent = String(Math.max(1, Math.ceil(planeState.countdownSec)));
+        }
+        if (planeState.countdownSec <= 0) {
+          beginPlaneFlight();
+        }
+      } else if (planeState.phase === 'FLYING') {
+        planeState.elapsedFlightSec += dt;
+        const frac = Math.min(1, planeState.elapsedFlightSec / Math.max(1.0, planeState.flightDurationSec));
+        const cp = planeState.crashAt;
+
+        const nextMult = 1.0 + (cp - 1.0) * Math.pow(frac, 1.18);
+        planeState.currentMult = frac >= 1 ? cp : Number(Math.min(cp, nextMult).toFixed(2));
+
+        const multEl = document.getElementById('planeCurrentMultText');
+        if (multEl) {
+          multEl.textContent = `${planeState.currentMult.toFixed(2)}x`;
+        }
+
+        advanceSimulatedBets(planeState.currentMult);
+
+        const autoCheck = document.getElementById('planeAutoCashoutCheck');
+        const autoTarget = Number(document.getElementById('planeAutoCashoutMult')?.value) || 2.0;
+        if (
+          autoCheck &&
+          autoCheck.checked &&
+          planeState.liveUserBet &&
+          !planeState.liveUserBet.cashed &&
+          planeState.currentMult >= autoTarget
+        ) {
+          cashOutUserPlaneBet();
+        }
+
+        refreshPlaneActionButton();
+
+        if (frac >= 1 || planeState.currentMult >= cp) {
+          handlePlaneExplosion();
+        }
+      }
+
+      if (appState.activeScreen === 'plane') {
+        paintPlaneCanvas();
+      }
+
+      requestAnimationFrame(stepPlaneLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 6. لعبة تفاحة الحظ (5 تفاحات بالصف صعوداً حتى 32.00x، 1 ثم 2 بايظة)
+     * =========================================================================
+     */
+    function rottenApplesCount(idx) {
+      return idx >= 5 ? 2 : 1;
+    }
+
+    function createAppleGridRows() {
+      return APPLE_MULTIPLIER_LADDER.map((mult, idx) => {
+        const rottenCnt = rottenApplesCount(idx);
+        const cols = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5);
+        const badCols = new Set(cols.slice(0, rottenCnt));
+        return {
+          level: idx + 1,
+          mult,
+          rottenCnt,
+          apples: [0, 1, 2, 3, 4].map((c) => ({
+            col: c,
+            rotten: badCols.has(c),
+            opened: false
+          }))
+        };
+      });
+    }
+
+    function prepareApplePreview() {
+      appleState.gridRows = createAppleGridRows();
+      appleState.inProgress = false;
+      appleState.done = false;
+      appleState.rowIdx = 0;
+      appleState.mult = 1.0;
+      renderAppleGrid();
+      refreshAppleIndicators();
+      refreshAppleButtons();
+    }
+
+    function beginAppleGameRound() {
+      const stake = Number((Number(document.getElementById('appleStakeField').value) || 0).toFixed(2));
+      if (!Number.isFinite(stake) || stake <= 0) {
+        notifyUser('أدخل مبلغ رهان صحيح.', 'error');
+        return;
+      }
+      if (stake > appState.balance) {
+        notifyUser(`رصيدك الحالي ${fmtMoney(appState.balance)} غير كافٍ. قم بالإيداع أولاً.`, 'error');
+        return;
+      }
+
+      appState.balance = Number((appState.balance - stake).toFixed(2));
+      appleState.inProgress = true;
+      appleState.done = false;
+      appleState.stake = stake;
+      appleState.rowIdx = 0;
+      appleState.mult = 1.0;
+      appleState.gridRows = createAppleGridRows();
+
+      syncAllBalanceLabels();
+      renderAppleGrid();
+      refreshAppleIndicators();
+      refreshAppleButtons();
+      document.getElementById('appleGuidanceText').textContent = 'اختر تفاحة من الصف السفلي للصعود.';
+      notifyUser(`بدأت الجولة برهان ${fmtMoney(stake)}.`, 'success');
+    }
+
+    function selectApple(rIdx, cIdx) {
+      if (!appleState.inProgress || appleState.done || rIdx !== appleState.rowIdx) return;
+      const row = appleState.gridRows[rIdx];
+      const item = row.apples[cIdx];
+      if (!item || item.opened) return;
+
+      item.opened = true;
+
+      if (item.rotten) {
+        row.apples.forEach((a) => { a.opened = true; });
+        appleState.inProgress = false;
+        appleState.done = true;
+        renderAppleGrid();
+        refreshAppleButtons();
+        document.getElementById('appleGuidanceText').textContent = `تفاحة بايظة في المستوى ${row.level}! انتهت الجولة.`;
+        notifyUser(`اخترت تفاحة بايظة في المستوى ${row.level}.`, 'error');
+        return;
+      }
+
+      appleState.mult = row.mult;
+      const reachedTop = rIdx === appleState.gridRows.length - 1;
+      if (reachedTop) {
+        const win = Number((appleState.stake * appleState.mult).toFixed(2));
+        appState.balance = Number((appState.balance + win).toFixed(2));
+        appleState.inProgress = false;
+        appleState.done = true;
+        syncAllBalanceLabels();
+        renderAppleGrid();
+        refreshAppleIndicators();
+        refreshAppleButtons();
+        document.getElementById('appleGuidanceText').textContent = `وصلت إلى 32.00x وربحت ${fmtMoney(win)}!`;
+        notifyUser(`ربحت ${fmtMoney(win)}!`, 'success');
+        return;
+      }
+
+      appleState.rowIdx = rIdx + 1;
+      renderAppleGrid();
+      refreshAppleIndicators();
+      refreshAppleButtons();
+      document.getElementById('appleGuidanceText').textContent = `المضاعف ${appleState.mult.toFixed(2)}x — اختر تفاحة في الصف ${appleState.rowIdx + 1} أو اسحب أرباحك.`;
+    }
+
+    function takeAppleProfit() {
+      if (!appleState.inProgress || appleState.rowIdx === 0) return;
+      const win = Number((appleState.stake * appleState.mult).toFixed(2));
+      appState.balance = Number((appState.balance + win).toFixed(2));
+      appleState.inProgress = false;
+      appleState.done = true;
+      syncAllBalanceLabels();
+      renderAppleGrid();
+      refreshAppleButtons();
+      document.getElementById('appleGuidanceText').textContent = `تم سحب أرباحك (${fmtMoney(win)}) عند ${appleState.mult.toFixed(2)}x.`;
+      notifyUser(`تم إضافة ${fmtMoney(win)} إلى رصيدك.`, 'success');
+    }
+
+    function refreshAppleIndicators() {
+      const idx = appleState.inProgress ? appleState.rowIdx : Math.min(appleState.rowIdx, 11);
+      const badCnt = rottenApplesCount(idx);
+      document.getElementById('appleLevelIndicator').textContent = `${idx + 1} / ${APPLE_MULTIPLIER_LADDER.length}`;
+      document.getElementById('appleMultIndicator').textContent = `${appleState.mult.toFixed(2)}x`;
+      document.getElementById('appleRottenIndicator').textContent = badCnt === 1 ? '1 بايظة' : '2 بايظتان';
+    }
+
+    function refreshAppleButtons() {
+      const cashBtn = document.getElementById('appleTakeProfitBtn');
+      const startBtn = document.getElementById('appleNewRoundBtn');
+      if (!cashBtn || !startBtn) return;
+
+      const enabled = appleState.inProgress && appleState.rowIdx > 0;
+      cashBtn.disabled = !enabled;
+      cashBtn.textContent = enabled
+        ? `سحب (${(appleState.stake * appleState.mult).toFixed(2)} ج.م)`
+        : 'سحب الأرباح';
+      startBtn.disabled = appleState.inProgress;
+    }
+
+    function renderAppleGrid() {
+      const wrap = document.getElementById('appleRowsGrid');
+      if (!wrap) return;
+
+      const topToBottom = [...appleState.gridRows].reverse();
+      wrap.innerHTML = topToBottom
+        .map((row) => {
+          const rIdx = row.level - 1;
+          const activeRow = appleState.inProgress && rIdx === appleState.rowIdx;
+          const rowCls = activeRow
+            ? 'border-[#f97316] bg-[#282d3f] shadow-md'
+            : 'border-slate-800 bg-[#181a24]/80';
+
+          const cells = row.apples
+            .map((a) => {
+              let icon = '🍏';
+              let cls = 'bg-[#232634] border-slate-700 hover:border-[#f97316] cursor-pointer';
+              if (a.opened) {
+                if (a.rotten) {
+                  icon = '🥀';
+                  cls = 'bg-rose-950/80 border-rose-500 text-rose-200';
+                } else {
+                  icon = '🍎';
+                  cls = 'bg-emerald-950/80 border-emerald-500 text-emerald-200';
+                }
+              } else if (!activeRow) {
+                cls = 'bg-[#202432]/70 border-slate-800 opacity-75 cursor-default';
+              }
+
+              return `
+                <button
+                  type="button"
+                  onclick="selectApple(${rIdx}, ${a.col})"
+                  class="h-10 sm:h-11 rounded-lg border ${cls} flex items-center justify-center text-lg sm:text-xl transition select-none"
+                  ${!activeRow || a.opened ? 'disabled' : ''}
+                >
+                  ${icon}
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="grid grid-cols-12 items-center gap-2 rounded-xl border ${rowCls} p-1.5 transition">
+              <div class="col-span-3 sm:col-span-2 text-right font-mono font-extrabold text-xs text-amber-300" dir="ltr">
+                ${row.mult.toFixed(2)}x
+              </div>
+              <div class="col-span-9 sm:col-span-10 grid grid-cols-5 gap-1.5">
+                ${cells}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * =========================================================================
+     * 7. الألعاب السريعة الإضافية
+     * =========================================================================
+     */
+    const QUICK_GAMES = {
+      royal: {
+        title: 'الملكي: أعلى أم أقل',
+        badge: 'اربح حتى X12',
+        desc: 'اختر توقعك للجولة الملكية السريعة.',
+        options: [
+          { label: 'أعلى (x1.9)', mult: 1.9 },
+          { label: 'أقل (x1.9)', mult: 1.9 },
+          { label: 'ذروة (x4.0)', mult: 4.0 }
+        ]
+      },
+      gems: {
+        title: 'رحلة الجواهر',
+        badge: 'اربح حتى X10',
+        desc: 'اختر جوهرة لاختبار حظك.',
+        options: [
+          { label: 'زرقاء (x1.8)', mult: 1.8 },
+          { label: 'زمردية (x2.5)', mult: 2.5 },
+          { label: 'ألماس (x5.0)', mult: 5.0 }
+        ]
+      },
+      cards: {
+        title: 'بطاقات الحظ',
+        badge: 'اربح حتى X5',
+        desc: 'اختر بطاقة من أوراق الحظ.',
+        options: [
+          { label: 'قلب ♥ (x1.75)', mult: 1.75 },
+          { label: 'بستوني ♠ (x2.2)', mult: 2.2 },
+          { label: 'ديناري ♦ (x3.5)', mult: 3.5 }
+        ]
+      },
+      sports: {
+        title: 'مباريات سريعة',
+        badge: 'مباشر 24/7',
+        desc: 'اختر نتيجتك في الجولة السريعة.',
+        options: [
+          { label: 'فوز 1 (x1.85)', mult: 1.85 },
+          { label: 'تعادل (x3.1)', mult: 3.1 },
+          { label: 'فوز 2 (x2.1)', mult: 2.1 }
+        ]
+      }
+    };
+
+    function buildQuickGameView(key) {
+      const cfg = QUICK_GAMES[key] || QUICK_GAMES.royal;
+      document.getElementById('quickGameNavTitle').textContent = cfg.title;
+      document.getElementById('quickGameTitle').textContent = cfg.title;
+      document.getElementById('quickGameBadge').textContent = cfg.badge;
+      document.getElementById('quickGameDescription').textContent = cfg.desc;
+
+      document.getElementById('quickGameButtons').innerHTML = cfg.options
+        .map((opt) => `
+          <button
+            type="button"
+            onclick="runQuickGameChoice(${opt.mult})"
+            class="bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm py-3 px-3 rounded-xl shadow transition"
+          >
+            ${opt.label}
+          </button>
+        `)
+        .join('');
+
+      document.getElementById('quickGameOutcomeBox').textContent =
+        `رصيدك الحالي ${fmtMoney(appState.balance)} — اختر خياراً للبدء.`;
+    }
+
+    function runQuickGameChoice(mult) {
+      const stake = Number(document.getElementById('quickGameStakeInput').value);
+      if (!Number.isFinite(stake) || stake <= 0) {
+        notifyUser('أدخل مبلغ لعب صحيح.', 'error');
+        return;
+      }
+      if (stake > appState.balance) {
+        notifyUser(`رصيدك الحالي ${fmtMoney(appState.balance)} غير كافٍ. قم بالإيداع أولاً.`, 'error');
+        return;
+      }
+
+      appState.balance = Number((appState.balance - stake).toFixed(2));
+      const chance = Math.max(0.22, Math.min(0.62, 0.85 / mult));
+      const won = Math.random() < chance;
+      const box = document.getElementById('quickGameOutcomeBox');
+
+      if (won) {
+        const payout = Number((stake * mult).toFixed(2));
+        appState.balance = Number((appState.balance + payout).toFixed(2));
+        box.className = 'bg-emerald-950/60 border border-emerald-500/50 rounded-xl p-3.5 text-xs sm:text-sm font-extrabold text-emerald-300';
+        box.textContent = `مبروك! فزت بمضاعف ${mult.toFixed(2)}x وحصلت على ${fmtMoney(payout)}.`;
+        notifyUser(`ربحت ${fmtMoney(payout)}!`, 'success');
+      } else {
+        box.className = 'bg-rose-950/60 border border-rose-500/50 rounded-xl p-3.5 text-xs sm:text-sm font-extrabold text-rose-300';
+        box.textContent = `خسارة ${fmtMoney(stake)} في هذه الجولة.`;
+        notifyUser(`خسارة ${fmtMoney(stake)}.`, 'error');
+      }
+      syncAllBalanceLabels();
+    }
+
+    /**
+     * =========================================================================
+     * 8. التهيئة الأولية
+     * =========================================================================
+     */
+    window.addEventListener('resize', () => {
+      if (appState.activeScreen === 'plane') {
+        fitPlaneCanvas();
+        paintPlaneCanvas();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      appState.balance = INITIAL_USER_BALANCE;
+      renderPlaneHistoryBar();
+      prepareApplePreview();
+      syncAllBalanceLabels();
+
+      fitPlaneCanvas();
+      beginInterRoundCountdown();
+      requestAnimationFrame(stepPlaneLoop);
+
+      if (restoreSessionFromStorage()) {
+        showScreen('lobby');
+      } else {
+        returnToAuthMain();
+        showScreen('auth');
+      }
+    });
+  </script>
+</body>
+</html>
